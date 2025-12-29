@@ -1,0 +1,3 @@
+# FrameworkPTAdapter-CI
+
+FrameworkPTAdapter-CI仓库用于托管FrameworkPTAdapter项目持续集成（Continuous Integration）和持续发布（Continuous Delivery）实施过程的配置代码
