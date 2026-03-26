@@ -33,4 +33,11 @@ RUN pip3.9 install pyyaml torch==2.7.1+cpu numpy==1.26.4  --extra-index-url http
     && pip3.12 install auditwheel==5.4.0 \
     && ln -sf /opt/_internal/cpython-3.12.9/bin/auditwheel /usr/local/bin/auditwheel
 
+# Install pip package(run)
+COPY requirements.txt /home/
+RUN pip3.9 install -r requirements.txt \
+    && pip3.10 install -r requirements.txt \
+    && pip3.11 install -r requirements.txt \
+    && pip3.12 install -r requirements.txt
+
 WORKDIR /home

@@ -30,4 +30,11 @@ RUN pip3.10 install pyyaml setuptools==75.3.2 torch==2.9.0 numpy==1.26.4 \
     && pip3.12 install auditwheel==5.4.0 \
     && ln -sf /opt/_internal/cpython-3.12.12/bin/auditwheel /usr/local/bin/auditwheel
 
+# Install pip package(run)
+COPY requirements.txt /home/
+RUN pip3.9 install -r requirements.txt \
+    && pip3.10 install -r requirements.txt \
+    && pip3.11 install -r requirements.txt \
+    && pip3.12 install -r requirements.txt
+
 WORKDIR /home
