@@ -4,6 +4,10 @@ ENV PATH /usr/local/bin:$PATH
 ENV AUDITWHEEL_PLAT=manylinux_2_17_aarch64
 
 RUN echo "alias ll='ls -l --color=auto'" >> /root/.bashrc
+COPY ./buildtools/* /opt/buildtools/
+COPY ./requirements.txt /opt/buildtools/
+RUN yum install -y vim-common --disablerepo=ius
+RUN yum install -y dos2unix
 
 # Set pip&python
 RUN cd /usr/local/bin \
@@ -34,10 +38,21 @@ RUN pip3.9 install pyyaml torch==2.1.0 numpy==1.24.4 \
     && ln -sf /opt/_internal/cpython-3.11.6/bin/auditwheel /usr/local/bin/auditwheel
 
 # Install pip package(run)
-COPY requirements.txt /home/
-RUN pip3.8 install -r requirements.txt \
-    && pip3.9 install -r requirements.txt \
-    && pip3.10 install -r requirements.txt \
-    && pip3.11 install -r requirements.txt
+RUN pip3.8 install -r /opt/buildtools/requirements.txt \
+    && pip3.9 install -r /opt/buildtools/requirements.txt \
+    && pip3.10 install -r /opt/buildtools/requirements.txt \
+    && pip3.11 install -r /opt/buildtools/requirements.txt
+
+# set timezone
+RUN rm -f /etc/localtime && \
+    cp /usr/share/zoneinfo/Asia/Shanghai /etc/localtime && \
+    echo 'Asia/Shanghai' >/etc/timezone && \
+    echo "export TZ='Asia/Shanghai'" >>/etc/profile
+
+# install third dependency
+RUN chmod -R 755 /opt/buildtools/*
+RUN dos2unix /opt/buildtools/*
+RUN /opt/buildtools/install_cann_A2.sh
+RUN /opt/buildtools/install_obs.sh
 
 WORKDIR /home

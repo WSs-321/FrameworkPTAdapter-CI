@@ -19,7 +19,20 @@ torch-scatter==2.1.2
 transformers==4.40.0
 pytest==8.1.1
 parameterized==0.9.0
-ml-dtypes==0.2.0
+ml-dtypes==0.5.1
 protobuf==3.20.2
 
 torchvision==0.16.0
+
+pybind11==3.0.1
+
+attrs
+psutil
+xmlrunner
+packaging
+decorator
+scipy
+unittest-xml-reporting
+optree
+importlib_metadata
+ninja

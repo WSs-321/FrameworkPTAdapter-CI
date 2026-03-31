@@ -1,4 +1,5 @@
 --index-url https://download.pytorch.org/whl/cpu
+--extra-index-url https://pypi.org/simple
 -f https://data.pyg.org/whl/torch-2.7.0+cpu.html
 
 coverage
@@ -19,9 +20,19 @@ torch-scatter==2.1.2
 transformers==4.40.0
 pytest==8.1.1
 parameterized==0.9.0
-ml-dtypes==0.2.0
+ml-dtypes==0.5.1
 protobuf==3.20.2
 
 torchvision==0.22.0
 
 pybind11==2.13.1
+
+attrs
+psutil
+packaging
+decorator
+scipy
+unittest-xml-reporting
+optree
+importlib_metadata
+ninja
