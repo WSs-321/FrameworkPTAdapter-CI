@@ -4,6 +4,10 @@ ENV PATH /usr/local/bin:$PATH
 ENV AUDITWHEEL_PLAT=manylinux_2_28_aarch64
 
 RUN echo "alias ll='ls -l --color=auto'" >> /root/.bashrc
+COPY ./aarch64/buildtools/* /opt/buildtools/
+COPY ./aarch64/requirements.txt /opt/buildtools/
+RUN yum install -y vim-common --disablerepo=ius
+RUN yum install -y dos2unix
 
 # Set pip&python
 RUN cd /usr/local/bin \
