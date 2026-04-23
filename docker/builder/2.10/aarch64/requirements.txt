@@ -36,4 +36,3 @@ scipy
 unittest-xml-reporting
 optree
 importlib_metadata
-ninja
