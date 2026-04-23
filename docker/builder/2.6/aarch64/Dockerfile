@@ -39,6 +39,7 @@ RUN pip3.9 install pyyaml torch==2.6.0 numpy==1.24.4 \
 # Install pip package(run)
 RUN pip3.9 install -r /opt/buildtools/requirements.txt \
     && pip3.10 install -r /opt/buildtools/requirements.txt \
+    && source /opt/rh/gcc-toolset-13/enable && pip3.10 install z3-solver \
     && pip3.11 install -r /opt/buildtools/requirements.txt
 
 # set timezone
