@@ -6,36 +6,6 @@ ENV AUDITWHEEL_PLAT=manylinux_2_28_x86_64
 COPY ./buildtools/* /opt/buildtools/
 COPY ./requirements.txt /opt/buildtools/
 
-RUN yum remove -y ius-release epel-release 2>/dev/null || true \
-    && rm -rf /etc/yum.repos.d/ius*.repo /etc/yum.repos.d/epel*.repo \
-    && yum clean all && rm -rf /var/cache/dnf /var/cache/yum \
-    && echo "alias ll='ls -l --color=auto'" >> /root/.bashrc \
-    &&  yum install -y vim-common --disablerepo=ius  \
-    &&  yum install -y binutils lld dos2unix gcc gcc-c++ make cmake3 wget tar \
-    && cd /tmp \
-    && wget -q https://github.com/ninja-build/ninja/releases/download/v1.12.1/ninja-linux.zip \
-    && unzip ninja-linux.zip \
-    && cp ninja /usr/local/bin/ && chmod +x /usr/local/bin/ninja \
-    && cd /tmp \
-    && wget -q https://github.com/rui314/mold/archive/refs/tags/v2.32.1.tar.gz \
-    && tar -xf v2.32.1.tar.gz \
-    && cd mold-2.32.1 \
-    && cmake -DCMAKE_BUILD_TYPE=Release -DMOLD_MOSTLY_STATIC=ON . \
-    && make -j$(nproc) && make install \
-    &&  cd /tmp  \
-    &&  wget https://github.com/ccache/ccache/releases/download/v4.10/ccache-4.10.tar.gz \
-    &&  tar -xzf ccache-4.10.tar.gz  \
-    &&  cd ccache-4.10  \
-    &&  mkdir build  \
-    &&  cd build  \
-    &&  cmake3 .. \
-    &&  make -j$(nproc)  \
-    &&  make install  \
-    && cd /tmp && rm -rf /tmp/* \
-    && ninja --version && mold --version && ccache --version \
-    &&  yum clean all \
-    &&  yum update -y
-
 # Set pip&python
 RUN cd /usr/local/bin \
     && ln -sf /opt/_internal/cpython-3.9.21/bin/pip3.9 pip3.9 \
@@ -71,6 +41,41 @@ RUN pip3.9 install --no-cache-dir -r /opt/buildtools/requirements.txt \
     && pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt \
     && pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
     && pip3.12 install --no-cache-dir -r /opt/buildtools/requirements.txt
+
+RUN yum remove -y ius-release epel-release 2>/dev/null || true \
+    &&  rm -rf /etc/yum.repos.d/ius*.repo /etc/yum.repos.d/epel*.repo \
+    &&  yum clean all && rm -rf /var/cache/dnf /var/cache/yum \
+    &&  echo "alias ll='ls -l --color=auto'" >> /root/.bashrc \
+    &&  yum install -y vim-common --disablerepo=ius  \
+    &&  yum install -y binutils lld dos2unix gcc gcc-c++ make cmake3 wget tar \
+    &&  cd /tmp \
+    &&  wget -q https://github.com/ninja-build/ninja/releases/download/v1.12.1/ninja-linux.zip \
+    &&  unzip ninja-linux.zip \
+    &&  cp ninja /usr/local/bin/ && chmod +x /usr/local/bin/ninja \
+    &&  cd /tmp \
+    &&  wget -q https://github.com/rui314/mold/archive/refs/tags/v2.32.1.tar.gz \
+    &&  tar -xf v2.32.1.tar.gz \
+    &&  cd mold-2.32.1 \
+    &&  cmake -DCMAKE_BUILD_TYPE=Release -DMOLD_MOSTLY_STATIC=ON . \
+    &&  make -j$(nproc) && make install \
+    &&  cd /tmp  \
+    &&  wget https://github.com/ccache/ccache/releases/download/v4.10/ccache-4.10.tar.gz \
+    &&  tar -xzf ccache-4.10.tar.gz  \
+    &&  cd ccache-4.10  \
+    &&  mkdir build  \
+    &&  cd build  \
+    &&  cmake3 .. \
+    &&  make -j$(nproc)  \
+    &&  make install  \
+    &&  cd /tmp && rm -rf /tmp/* \
+    &&  ninja --version && mold --version && ccache --version \
+    &&  wget https://github.com/etcd-io/etcd/releases/download/v3.4.3/etcd-v3.4.3-linux-amd64.tar.gz \
+    &&  tar -zxf etcd-v3.4.3-linux-amd64.tar.gz \
+    &&  mv etcd-v3.4.3-linux-amd64/etcd /usr/local/bin/ \
+    &&  pip3.10 install python-etcd \
+    &&  etcd --version \
+    &&  yum clean all \
+    &&  yum update -y
 
 # set timezone
 RUN rm -f /etc/localtime && \

@@ -27,7 +27,7 @@ protobuf==5.29.4
 torchvision==0.25.0+cpu
 
 pybind11==3.0.1
-
+tabulate==0.9.0
 attrs
 psutil
 packaging

@@ -2,27 +2,10 @@ FROM pytorch/manylinux2_28_aarch64-builder:cpu-aarch64-v2.10.0-rc7
 
 ENV PATH /usr/local/bin:$PATH
 ENV AUDITWHEEL_PLAT=manylinux_2_28_aarch64
+ENV ETCD_UNSUPPORTED_ARCH=arm64
 
 COPY ./buildtools/* /opt/buildtools/
 COPY ./requirements.txt /opt/buildtools/
-
-RUN echo "alias ll='ls -l --color=auto'" >> /root/.bashrc \
-    &&  yum install -y vim-common --disablerepo=ius \
-    &&  yum install -y ninja-build binutils lld mold dos2unix gcc gcc-c++ make cmake3 wget tar \
-    &&  cd /tmp  \
-    &&  wget https://github.com/ccache/ccache/releases/download/v4.10/ccache-4.10.tar.gz \
-    &&  tar -xzf ccache-4.10.tar.gz  \
-    &&  cd ccache-4.10  \
-    &&  mkdir build  \
-    &&  cd build  \
-    &&  cmake3 .. \
-    &&  make -j$(nproc)  \
-    &&  make install  \
-    &&  cd /tmp  \
-    &&  rm -rf ccache-4.10*  \
-    &&  ccache --version \
-    &&  yum update -y \
-    &&  yum clean all
 
 # Set pip&python
 RUN cd /usr/local/bin \
@@ -54,8 +37,32 @@ RUN pip3.10 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.10.0 numpy
 # Install pip package(run)
 RUN pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt \
     && source /opt/rh/gcc-toolset-14/enable && pip3.10 install --no-cache-dir z3-solver \
+    && pip3.10 install install https://ascend-cann-open.obs.cn-north-4.myhuaweicloud.com/Triton_Innersource/triton-ascend/20260428190056/triton_ascend-3.2.1-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl \
     && pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
     && pip3.12 install --no-cache-dir -r /opt/buildtools/requirements.txt
+
+RUN echo "alias ll='ls -l --color=auto'" >> /root/.bashrc \
+    &&  yum install -y vim-common --disablerepo=ius \
+    &&  yum install -y ninja-build binutils lld mold dos2unix gcc gcc-c++ make cmake3 wget tar \
+    &&  cd /tmp  \
+    &&  wget https://github.com/ccache/ccache/releases/download/v4.10/ccache-4.10.tar.gz \
+    &&  tar -xzf ccache-4.10.tar.gz  \
+    &&  cd ccache-4.10  \
+    &&  mkdir build  \
+    &&  cd build  \
+    &&  cmake3 .. \
+    &&  make -j$(nproc)  \
+    &&  make install  \
+    &&  cd /tmp  \
+    &&  rm -rf ccache-4.10*  \
+    &&  ccache --version \
+    &&  wget https://github.com/etcd-io/etcd/releases/download/v3.4.3/etcd-v3.4.3-linux-arm64.tar.gz \
+    &&  tar -zxf etcd-v3.4.3-linux-arm64.tar.gz \
+    &&  mv etcd-v3.4.3-linux-arm64/etcd /usr/local/bin/ \
+    &&  pip3.10 install python-etcd \
+    &&  etcd --version \
+    &&  yum update -y \
+    &&  yum clean all
 
 # set timezone
 RUN rm -f /etc/localtime && \
