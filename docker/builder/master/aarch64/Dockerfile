@@ -28,10 +28,10 @@ RUN mkdir /root/.pip \
     && echo "timeout=120" >> /root/.pip/pip.conf
 
 # Install pip package(build)
-RUN pip3.10 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.12.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/test/cpu \
-    && pip3.11 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.12.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/test/cpu \
-    && pip3.12 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.12.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/test/cpu \
-    && pip3.13 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.12.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/test/cpu auditwheel==5.4.0 \
+RUN pip3.10 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.13.0.dev20260416 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
+    && pip3.11 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.13.0.dev20260416 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
+    && pip3.12 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.13.0.dev20260416 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
+    && pip3.13 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.13.0.dev20260416 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
     && ln -sf /opt/_internal/cpython-3.13.13/bin/auditwheel /usr/local/bin/auditwheel
 
 # Install pip package(run)
@@ -43,7 +43,7 @@ RUN pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt \
 
 RUN echo "alias ll='ls -l --color=auto'" >> /root/.bashrc \
     &&  yum install -y vim-common --disablerepo=ius \
-    &&  yum install -y ninja-build binutils lld mold dos2unix gcc gcc-c++ make cmake3 wget tar \
+    &&  yum install -y ninja-build binutils lld mold dos2unix gcc gcc-c++ make cmake3 wget tar unzip elfutils java-1.8.0-openjdk-devel \
     &&  cd /tmp  \
     &&  wget https://github.com/ccache/ccache/releases/download/v4.10/ccache-4.10.tar.gz \
     &&  tar -xzf ccache-4.10.tar.gz  \

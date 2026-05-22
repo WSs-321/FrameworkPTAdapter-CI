@@ -2,9 +2,9 @@
 
 rm -rf cann
 mkdir -p cann && cd cann
-curl -O https://pytorch-package.obs.cn-north-4.myhuaweicloud.com/pta/cann-package/20260116/Ascend-cann-toolkit_8.5.0_linux-x86_64.run
-curl -O https://pytorch-package.obs.cn-north-4.myhuaweicloud.com/pta/cann-package/20260116/Ascend-cann-910-ops_8.5.0_linux-x86_64.run
-curl -O https://pytorch-package.obs.cn-north-4.myhuaweicloud.com/pta/cann-package/20260116/Ascend-cann-nnal_8.5.0_linux-x86_64.run
+curl -O https://pytorch-package.obs.cn-north-4.myhuaweicloud.com/pta/cann-package/20260513/Ascend-cann-toolkit_9.1.0_linux-x86_64.run
+curl -O https://pytorch-package.obs.cn-north-4.myhuaweicloud.com/pta/cann-package/20260513/Ascend-cann-910-ops_9.1.0_linux-x86_64.run
+curl -O https://pytorch-package.obs.cn-north-4.myhuaweicloud.com/pta/cann-package/20260513/Ascend-cann-nnal_9.1.0_linux-x86_64.run
 
 if [[ $? -ne 0 ]]; then
   echo "Failed to download"
