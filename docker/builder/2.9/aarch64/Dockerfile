@@ -43,7 +43,7 @@ RUN pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt \
 
 RUN echo "alias ll='ls -l --color=auto'" >> /root/.bashrc \
     &&  yum install -y vim-common --disablerepo=ius \
-    &&  yum install -y ninja-build binutils lld mold dos2unix gcc gcc-c++ make cmake3 wget tar unzip elfutils java-1.8.0-openjdk-devel \
+    &&  yum install -y ninja-build binutils lld mold dos2unix gcc gcc-c++ make cmake3 wget tar unzip elfutils java-1.8.0-openjdk-devel sqlite-devel \
     &&  cd /tmp  \
     &&  wget https://github.com/ccache/ccache/releases/download/v4.10/ccache-4.10.tar.gz \
     &&  tar -xzf ccache-4.10.tar.gz  \

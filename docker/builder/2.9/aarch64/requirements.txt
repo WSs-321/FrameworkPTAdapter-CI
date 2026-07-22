@@ -35,3 +35,4 @@ scipy
 unittest-xml-reporting
 optree
 importlib_metadata
+tensorboard==2.16.2

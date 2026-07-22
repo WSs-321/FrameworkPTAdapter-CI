@@ -51,6 +51,7 @@ RUN pip3.10 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.7.1 numpy=
     && pip3.11 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.7.1 numpy==1.26.4  auditwheel==5.4.0  \
     && ln -sf /opt/_internal/cpython-3.11.11/bin/auditwheel /usr/local/bin/auditwheel
 
+RUN pip3.10 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.7.1 numpy==1.26.4 https://gitcode.com/Ascend/pytorch/releases/download/v26.1.0-beta.1-pytorch2.7.1/torch_npu-2.7.1.post5-cp310-cp310-manylinux_2_28_aarch64.whl
 
 # ============ Python Common Dependencies ============
 RUN pip3.10 install --no-cache-dir \
@@ -111,7 +112,8 @@ RUN pip3.10 install --no-cache-dir \
     jinja2==3.1.6 \
     z3-solver==4.15.3.0 \
     tlparse==0.3.18 \
-    coloredlogs==15.0.1
+    coloredlogs==15.0.1 \
+    decorator==5.3.1
 
 RUN cd /tmp \
     && wget --no-verbose https://pytorch-package.obs.cn-north-4.myhuaweicloud.com/pta/tools/obsutil_linux_arm64.tar.gz \
@@ -121,9 +123,9 @@ RUN cd /tmp \
 
 RUN rm -rf cann \
     && mkdir -p cann && cd cann \
-    && curl -O https://pytorch-package.obs.cn-north-4.myhuaweicloud.com/pta/cann-package/20260513/Ascend-cann-toolkit_9.1.0_linux-aarch64.run \
-    && curl -O https://pytorch-package.obs.cn-north-4.myhuaweicloud.com/pta/cann-package/20260513/Ascend-cann-910b-ops_9.1.0_linux-aarch64.run \
-    && curl -O https://pytorch-package.obs.cn-north-4.myhuaweicloud.com/pta/cann-package/20260513/Ascend-cann-nnal_9.1.0_linux-aarch64.run \
+    && curl -O https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.1.T6/Ascend-cann-toolkit_9.1.0-beta.3_linux-aarch64.run \
+    && curl -O https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.1.T6/Ascend-cann-910b-ops_9.1.0-beta.3_linux-aarch64.run \
+    && curl -O https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.1.T6/Ascend-cann-nnal_9.1.0-beta.3_linux-aarch64.run \
     && chmod +x Ascend-cann*.run \
     && ./Ascend-cann-toolkit*.run --full --quiet --install-path=/usr/local/Ascend && source /usr/local/Ascend/ascend-toolkit/set_env.sh && echo "toolkit install success" \
     && ./Ascend-cann-910b*.run --install --quiet --install-path=/usr/local/Ascend && echo "ops install success" \

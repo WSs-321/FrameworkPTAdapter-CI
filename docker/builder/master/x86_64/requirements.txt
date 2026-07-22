@@ -1,6 +1,6 @@
 --index-url https://download.pytorch.org/whl/nightly/cpu
 --extra-index-url https://pypi.org/simple
--f https://data.pyg.org/whl/torch-2.11.0+cpu.html
+-f https://data.pyg.org/whl/torch-2.12.0+cpu.html
 
 coverage
 hypothesis
@@ -24,7 +24,7 @@ parameterized==0.9.0
 ml-dtypes==0.5.1
 protobuf==6.33.5
 
-torchvision==0.27.0.dev20260416
+torchvision==0.28.0.dev20260611
 
 pybind11==3.0.1
 tabulate==0.9.0
@@ -37,3 +37,4 @@ unittest-xml-reporting
 optree
 importlib_metadata
 z3-solver
+tensorboard==2.16.2

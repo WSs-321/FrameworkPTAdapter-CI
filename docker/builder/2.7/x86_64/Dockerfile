@@ -47,7 +47,7 @@ RUN yum remove -y ius-release epel-release 2>/dev/null || true \
     &&  yum clean all && rm -rf /var/cache/dnf /var/cache/yum \
     &&  echo "alias ll='ls -l --color=auto'" >> /root/.bashrc \
     &&  yum install -y vim-common --disablerepo=ius  \
-    &&  yum install -y binutils lld dos2unix gcc gcc-c++ make cmake3 wget tar unzip elfutils java-1.8.0-openjdk-devel \
+    &&  yum install -y binutils lld dos2unix gcc gcc-c++ make cmake3 wget tar unzip elfutils java-1.8.0-openjdk-devel sqlite-devel \
     &&  cd /tmp \
     &&  wget -q https://github.com/ninja-build/ninja/releases/download/v1.12.1/ninja-linux.zip \
     &&  unzip ninja-linux.zip \
