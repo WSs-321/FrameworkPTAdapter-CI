@@ -37,7 +37,7 @@ RUN pip3.10 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.9.0 numpy=
 # Install pip package(run)
 RUN pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt \
     && source /opt/rh/gcc-toolset-14/enable && pip3.10 install z3-solver \
-    && pip3.10 install install https://ascend-cann-open.obs.cn-north-4.myhuaweicloud.com/Triton_Innersource/triton-ascend/20260428190056/triton_ascend-3.2.1-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl \
+    && pip3.10 install https://ascend-cann-open.obs.cn-north-4.myhuaweicloud.com/Triton_Innersource/triton-ascend/20260428190056/triton_ascend-3.2.1-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl \
     && pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
     && pip3.12 install --no-cache-dir -r /opt/buildtools/requirements.txt
 

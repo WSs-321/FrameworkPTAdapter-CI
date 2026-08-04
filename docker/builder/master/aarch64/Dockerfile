@@ -30,17 +30,17 @@ RUN mkdir /root/.pip \
     && echo "timeout=120" >> /root/.pip/pip.conf
 
 # Install pip package(build)
-RUN pip3.10 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.13.0.dev20260610 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
-    && pip3.11 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.13.0.dev20260610 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
-    && pip3.12 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.13.0.dev20260610 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
-    && pip3.13 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.13.0.dev20260610 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
-    && pip3.14 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.13.0.dev20260610 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
+RUN pip3.10 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20260719 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
+    && pip3.11 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20260719 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
+    && pip3.12 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20260719 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
+    && pip3.13 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20260719 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
+    && pip3.14 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20260719 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
     && ln -sf /opt/_internal/cpython-3.14.6/bin/auditwheel /usr/local/bin/auditwheel
 
 # Install pip package(run)
 RUN pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt \
     && source /opt/rh/gcc-toolset-14/enable && pip3.10 install --no-cache-dir z3-solver \
-    && pip3.10 install install https://ascend-cann-open.obs.cn-north-4.myhuaweicloud.com/Triton_Innersource/triton-ascend/20260428190056/triton_ascend-3.2.1-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl
+    && pip3.10 install https://ascend-cann-open.obs.cn-north-4.myhuaweicloud.com/Triton_Innersource/triton-ascend/20260428190056/triton_ascend-3.2.1-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl
 
 RUN echo "alias ll='ls -l --color=auto'" >> /root/.bashrc \
     &&  yum install -y vim-common --disablerepo=ius \

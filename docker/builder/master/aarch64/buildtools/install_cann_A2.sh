@@ -2,9 +2,9 @@
 
 rm -rf cann
 mkdir -p cann && cd cann
-curl -O https://pytorch-package.obs.cn-north-4.myhuaweicloud.com/pta/cann-package/20260605/Ascend-cann-toolkit_9.1.0_linux-aarch64.run
-curl -O https://pytorch-package.obs.cn-north-4.myhuaweicloud.com/pta/cann-package/20260605/Ascend-cann-910b-ops_9.1.0_linux-aarch64.run
-curl -O https://pytorch-package.obs.cn-north-4.myhuaweicloud.com/pta/cann-package/20260605/Ascend-cann-nnal_9.1.0_linux-aarch64.run
+curl -O https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.1.0/Ascend-cann-toolkit_9.1.0_linux-aarch64.run
+curl -O https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.1.0/Ascend-cann-910b-ops_9.1.0_linux-aarch64.run
+curl -O https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.1.0/Ascend-cann-nnal_9.1.0_linux-aarch64.run
 
 
 if [[ $? -ne 0 ]]; then
