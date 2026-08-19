@@ -1,8 +1,8 @@
 #!/bin/bash
 # ==============================================================================
-# 华为Atlas服务器 硬件信息采集脚本 (修正版)
-# 功能：获取CPU总核数、内存总大小(GB)、NPU总卡数、Base64混淆IP
-# 适配：物理机/容器 | Ubuntu/Centos/openEuler/Linx/麒麟
+# 华为Atlas服务器 硬件信息采集脚本 (容器IP定制 + NPU ID入JSON版)
+# 功能：获取CPU总核数、内存总大小(GB)、NPU总卡数、NPU具体ID、Base64混淆IP
+# 适配：物理机/容器（支持从 /etc/environment 读取 HOST_IPS）
 # ==============================================================================
 
 # -------------------------- 1. 获取CPU总核数 --------------------------
@@ -41,25 +41,32 @@ get_memory_total() {
     awk -v mem="$mem_kb" 'BEGIN{printf "%.2f", mem/1024/1024}'
 }
 
-# -------------------------- 3. 获取昇腾NPU总核数 --------------------------
-get_npu_cores() {
-    local npu_total=$(npu-smi info -l 2>/dev/null | grep -i 'Total Count' | awk -F ':' '{print $2}' | tr -d ' ')
-    echo "${npu_total:-0}"
+# -------------------------- 3. 通过 /dev 节点获取昇腾NPU总卡数与ID --------------------------
+get_npu_info() {
+    mapfile -t npu_array < <(find /dev -regextype posix-extended -regex '.*/davinci[0-9]+' 2>/dev/null | sed -E 's/.*davinci([0-9]+)/\1/' | sort -n)
+    
+    GLOBAL_NPU_COUNT=${#npu_array[@]}
+    GLOBAL_NPU_IDS=$(IFS=', '; echo "${npu_array[*]}")
 }
 
-# -------------------------- 4. 打印 npu-smi info 完整输出 --------------------------
-print_npu_smi_info() {
-    printf "\n==============================================\n"
-    printf "                 npu-smi info                 \n"
-    printf "==============================================\n"
-    npu-smi info 2>/dev/null || echo "NPU 驱动未安装、未挂载设备或 npu-smi 命令不可用"
-    printf "==============================================\n\n"
-}
-
-# -------------------------- 5. 网络环境及IP捕获 --------------------------
+# -------------------------- 4. 网络环境及IP捕获 --------------------------
 is_container() {
     if [ -f /.dockerenv ] || [ -f /run/.containerenv ]; then return 0; fi
     if [ -f /proc/1/cgroup ] && grep -qE "docker|pod|kubepods|containerd" /proc/1/cgroup; then return 0; fi
+    return 1
+}
+
+# 从 /etc/environment 中精准提取 HOST_IPS
+get_ips_from_environment() {
+    if [ -f /etc/environment ]; then
+        # 提取形如 HOST_IPS=172.17.1.1,172.18.0.2 的值，去除两端潜在的引号
+        local env_ips=$(grep -E '^\s*HOST_IPS\s*=' /etc/environment | awk -F'=' '{print $2}' | tr -d '"' | tr -d "'")
+        if [ -n "$env_ips" ]; then
+            # 将可能存在的逗号转换为标准空格分隔，以便后续循环处理
+            echo "$env_ips" | tr ',' ' '
+            return 0
+        fi
+    fi
     return 1
 }
 
@@ -80,6 +87,15 @@ get_gateway_from_proc() {
 
 get_container_host_ips() {
     local host_ips=""
+    
+    # 优先尝试从 /etc/environment 获取绑定的宿主机 IPs
+    local env_ips=$(get_ips_from_environment)
+    if [ -n "$env_ips" ]; then
+        echo "$env_ips"
+        return
+    fi
+
+    # 降级备选的原有网络算路逻辑
     local gw_ip=$(get_gateway_from_proc)
     [ -n "$gw_ip" ] && host_ips="$gw_ip"
     
@@ -145,14 +161,14 @@ get_ips(){
 
 # -------------------------- 主函数：输出结果 --------------------------
 main() {
-    # 修复：去除等号两边空格
     local CPU_CORES=$(get_cpu_cores)
     local MEM_TOTAL_GB=$(get_memory_total)
-    local NPU_CORES=$(get_npu_cores)
     local IPS=$(get_ips)
+    
+    get_npu_info
 	
-    # 修复：重构并简化标准的 JSON 转义结构，确保输出合法合规
-    echo "#HARDWARE_INFORMATION:{\"cpu_cores\": $CPU_CORES, \"memory_total_gb\": \"$MEM_TOTAL_GB\", \"npu_cores\": $NPU_CORES, \"ips\": \"$IPS\"}"
+    # JSON 结构输出（新增了 "npu_ids" 字段，确保带有双引号包裹）
+    echo "#HARDWARE_INFORMATION:{\"cpu_cores\": $CPU_CORES, \"memory_total_gb\": \"$MEM_TOTAL_GB\", \"npu_cores\": $GLOBAL_NPU_COUNT, \"npu_ids\": \"$GLOBAL_NPU_IDS\", \"ips\": \"$IPS\"}"
 
     # 基础硬件信息可视化打印
     echo "=============================================="
@@ -160,12 +176,10 @@ main() {
     echo "=============================================="
     echo "CPU总核数:    ${CPU_CORES} 核"
     echo "内存总大小:   ${MEM_TOTAL_GB} GB"
-    echo "NPU总卡数:    ${NPU_CORES} 卡"
-	echo "IPS:    ${IPS}"
+    echo "NPU总卡数:    ${GLOBAL_NPU_COUNT} 卡"
+    echo "NPU具体ID:    [ ${GLOBAL_NPU_IDS:-暂无设备} ]"
+    echo "IPS:          ${IPS}"
     echo "=============================================="
-
-    # 额外打印 npu-smi info 完整输出
-    print_npu_smi_info
 }
 
 # 执行主函数
