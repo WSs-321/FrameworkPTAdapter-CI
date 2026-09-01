@@ -35,7 +35,7 @@ RUN pip3.10 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.9.0 numpy=
     && pip3.12 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.9.0 numpy==1.26.4 \
     && pip3.13 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.9.0 numpy==1.26.4 \
     && pip3.14 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.9.0 numpy==1.26.4 auditwheel==5.4.0 \
-    && ln -sf /opt/_internal/cpython-3.13.9/bin/auditwheel /usr/local/bin/auditwheel
+    && ln -sf /opt/_internal/cpython-3.14.0/bin/auditwheel /usr/local/bin/auditwheel
 
 # Install pip package(run)
 RUN pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt \
