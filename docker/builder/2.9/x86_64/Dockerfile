@@ -37,9 +37,7 @@ RUN pip3.10 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.9.0+cpu nu
     && ln -sf /opt/_internal/cpython-3.14.0/bin/auditwheel /usr/local/bin/auditwheel
 
 # Install pip package(run)
-RUN pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt \
-    && pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
-    && pip3.12 install --no-cache-dir -r /opt/buildtools/requirements.txt
+RUN pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt
 
 RUN yum remove -y ius-release epel-release 2>/dev/null || true \
     &&  rm -rf /etc/yum.repos.d/ius*.repo /etc/yum.repos.d/epel*.repo \
