@@ -39,7 +39,8 @@ RUN pip3.10 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20
        fi
 
 # Install pip package(run)
-RUN pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt
+RUN pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt \
+    && pip3.10 install --no-cache-dir --no-build-isolation torch-scatter==2.1.2
 
 RUN yum remove -y ius-release epel-release 2>/dev/null || true \
     &&  rm -rf /etc/yum.repos.d/ius*.repo /etc/yum.repos.d/epel*.repo \

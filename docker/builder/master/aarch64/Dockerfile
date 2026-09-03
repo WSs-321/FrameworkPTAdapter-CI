@@ -39,6 +39,7 @@ RUN pip3.10 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20
 
 # Install pip package(run)
 RUN pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt \
+    && pip3.10 install --no-cache-dir --no-build-isolation torch-scatter==2.1.2 \
     && source /opt/rh/gcc-toolset-14/enable && pip3.10 install --no-cache-dir z3-solver \
     && pip3.10 install https://mirrors.huaweicloud.com/ascend/repos/pypi/nightly/triton-ascend/triton_ascend-3.2.2+release20260701-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl
 
