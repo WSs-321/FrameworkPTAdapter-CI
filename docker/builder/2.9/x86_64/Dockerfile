@@ -12,11 +12,13 @@ RUN cd /usr/local/bin \
     && ln -sf /opt/_internal/cpython-3.11.14/bin/pip3.11 pip3.11 \
     && ln -sf /opt/_internal/cpython-3.12.12/bin/pip3.12 pip3.12 \
     && ln -sf /opt/_internal/cpython-3.13.9/bin/pip3.13 pip3.13 \
+    && ln -sf /opt/_internal/cpython-3.14.0/bin/pip3.14 pip3.14 \
     && ln -sf /opt/_internal/cpython-3.10.19/bin/pip3.10 pip3 \
     && ln -sf /opt/_internal/cpython-3.10.19/bin/python3.10 python3.10 \
     && ln -sf /opt/_internal/cpython-3.11.14/bin/python3.11 python3.11 \
     && ln -sf /opt/_internal/cpython-3.12.12/bin/python3.12 python3.12 \
     && ln -sf /opt/_internal/cpython-3.13.9/bin/python3.13 python3.13 \
+    && ln -sf /opt/_internal/cpython-3.14.0/bin/python3.14 python3.14 \
     && ln -sf /opt/_internal/cpython-3.10.19/bin/python3.10 python3
 
 # Set pip source
@@ -30,13 +32,12 @@ RUN mkdir /root/.pip \
 RUN pip3.10 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.9.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu\
     && pip3.11 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.9.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu\
     && pip3.12 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.9.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu\
-    && pip3.13 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.9.0+cpu numpy==1.26.4 auditwheel==5.4.0 --extra-index-url https://download.pytorch.org/whl/cpu\
-    && ln -sf /opt/_internal/cpython-3.13.9/bin/auditwheel /usr/local/bin/auditwheel
+    && pip3.13 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.9.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu\
+    && pip3.14 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.9.0+cpu numpy==1.26.4 auditwheel==5.4.0 --extra-index-url https://download.pytorch.org/whl/cpu\
+    && ln -sf /opt/_internal/cpython-3.14.0/bin/auditwheel /usr/local/bin/auditwheel
 
 # Install pip package(run)
-RUN pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt \
-    && pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
-    && pip3.12 install --no-cache-dir -r /opt/buildtools/requirements.txt
+RUN pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt
 
 RUN yum remove -y ius-release epel-release 2>/dev/null || true \
     &&  rm -rf /etc/yum.repos.d/ius*.repo /etc/yum.repos.d/epel*.repo \

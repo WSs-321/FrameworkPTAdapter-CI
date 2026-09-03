@@ -13,11 +13,13 @@ RUN cd /usr/local/bin \
     && ln -sf /opt/_internal/cpython-3.11.14/bin/pip3.11 pip3.11 \
     && ln -sf /opt/_internal/cpython-3.12.12/bin/pip3.12 pip3.12 \
     && ln -sf /opt/_internal/cpython-3.13.9/bin/pip3.13 pip3.13 \
+    && ln -sf /opt/_internal/cpython-3.14.0/bin/pip3.14 pip3.14 \
     && ln -sf /opt/_internal/cpython-3.10.19/bin/pip3.10 pip3 \
     && ln -sf /opt/_internal/cpython-3.10.19/bin/python3.10 python3.10 \
     && ln -sf /opt/_internal/cpython-3.11.14/bin/python3.11 python3.11 \
     && ln -sf /opt/_internal/cpython-3.12.12/bin/python3.12 python3.12 \
     && ln -sf /opt/_internal/cpython-3.13.9/bin/python3.13 python3.13 \
+    && ln -sf /opt/_internal/cpython-3.14.0/bin/python3.14 python3.14 \
     && ln -sf /opt/_internal/cpython-3.10.19/bin/python3.10 python3
 
 # Set pip source
@@ -31,15 +33,14 @@ RUN mkdir /root/.pip \
 RUN pip3.10 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.9.0 numpy==1.26.4 \
     && pip3.11 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.9.0 numpy==1.26.4 \
     && pip3.12 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.9.0 numpy==1.26.4 \
-    && pip3.13 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.9.0 numpy==1.26.4 auditwheel==5.4.0 \
-    && ln -sf /opt/_internal/cpython-3.13.9/bin/auditwheel /usr/local/bin/auditwheel
+    && pip3.13 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.9.0 numpy==1.26.4 \
+    && pip3.14 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.9.0 numpy==1.26.4 auditwheel==5.4.0 \
+    && ln -sf /opt/_internal/cpython-3.14.0/bin/auditwheel /usr/local/bin/auditwheel
 
 # Install pip package(run)
 RUN pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt \
     && source /opt/rh/gcc-toolset-14/enable && pip3.10 install z3-solver \
-    && pip3.10 install https://ascend-cann-open.obs.cn-north-4.myhuaweicloud.com/Triton_Innersource/triton-ascend/20260428190056/triton_ascend-3.2.1-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl \
-    && pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
-    && pip3.12 install --no-cache-dir -r /opt/buildtools/requirements.txt
+    && pip3.10 install https://ascend-cann-open.obs.cn-north-4.myhuaweicloud.com/Triton_Innersource/triton-ascend/20260428190056/triton_ascend-3.2.1-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl
 
 RUN echo "alias ll='ls -l --color=auto'" >> /root/.bashrc \
     &&  yum install -y vim-common --disablerepo=ius \
