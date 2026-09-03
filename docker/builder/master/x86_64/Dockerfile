@@ -33,8 +33,10 @@ RUN pip3.10 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20
     && pip3.11 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20260719 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
     && pip3.12 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20260719 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
     && pip3.13 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20260719 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
-    && pip3.14 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20260719 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
-    && ln -sf /opt/_internal/cpython-3.14.6/bin/auditwheel /usr/local/bin/auditwheel
+    && if [ -x /usr/local/bin/pip3.14 ]; then \
+         pip3.14 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20260719 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
+         && ln -sf /opt/_internal/cpython-3.14.6/bin/auditwheel /usr/local/bin/auditwheel; \
+       fi
 
 # Install pip package(run)
 RUN pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt
