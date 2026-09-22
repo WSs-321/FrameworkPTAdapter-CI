@@ -8,18 +8,18 @@ COPY ./requirements.txt /opt/buildtools/
 
 # Set pip&python
 RUN cd /usr/local/bin \
-    && ln -sf /opt/_internal/cpython-3.10.20/bin/pip3.10 pip3.10 \
-    && ln -sf /opt/_internal/cpython-3.11.15/bin/pip3.11 pip3.11 \
-    && ln -sf /opt/_internal/cpython-3.12.13/bin/pip3.12 pip3.12 \
-    && ln -sf /opt/_internal/cpython-3.13.14/bin/pip3.13 pip3.13 \
-    && ln -sf /opt/_internal/cpython-3.14.6/bin/pip3.14 pip3.14 \
-    && ln -sf /opt/_internal/cpython-3.10.20/bin/pip3.10 pip3 \
-    && ln -sf /opt/_internal/cpython-3.10.20/bin/python3.10 python3.10 \
-    && ln -sf /opt/_internal/cpython-3.11.15/bin/python3.11 python3.11 \
-    && ln -sf /opt/_internal/cpython-3.12.13/bin/python3.12 python3.12 \
-    && ln -sf /opt/_internal/cpython-3.13.14/bin/python3.13 python3.13 \
-    && ln -sf /opt/_internal/cpython-3.14.6/bin/python3.14 python3.14 \
-    && ln -sf /opt/_internal/cpython-3.10.20/bin/python3.10 python3
+    && ln -sf /opt/_internal/cpython-3.10.21/bin/pip3.10 pip3.10 \
+    && ln -sf /opt/_internal/cpython-3.11.16/bin/pip3.11 pip3.11 \
+    && ln -sf /opt/_internal/cpython-3.12.14/bin/pip3.12 pip3.12 \
+    && ln -sf /opt/_internal/cpython-3.13.15/bin/pip3.13 pip3.13 \
+    && ln -sf /opt/_internal/cpython-3.14.7/bin/pip3.14 pip3.14 \
+    && ln -sf /opt/_internal/cpython-3.10.21/bin/pip3.10 pip3 \
+    && ln -sf /opt/_internal/cpython-3.10.21/bin/python3.10 python3.10 \
+    && ln -sf /opt/_internal/cpython-3.11.16/bin/python3.11 python3.11 \
+    && ln -sf /opt/_internal/cpython-3.12.14/bin/python3.12 python3.12 \
+    && ln -sf /opt/_internal/cpython-3.13.15/bin/python3.13 python3.13 \
+    && ln -sf /opt/_internal/cpython-3.14.7/bin/python3.14 python3.14 \
+    && ln -sf /opt/_internal/cpython-3.10.21/bin/python3.10 python3
 
 # Set pip source
 RUN mkdir /root/.pip \
@@ -29,14 +29,12 @@ RUN mkdir /root/.pip \
     && echo "timeout=120" >> /root/.pip/pip.conf
 
 # Install pip package(build)
-RUN pip3.10 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20260719 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
-    && pip3.11 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20260719 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
-    && pip3.12 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20260719 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
-    && pip3.13 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20260719 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
-    && if [ -x /usr/local/bin/pip3.14 ]; then \
-         pip3.14 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20260719 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
-         && ln -sf /opt/_internal/cpython-3.14.6/bin/auditwheel /usr/local/bin/auditwheel; \
-       fi
+RUN pip3.10 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.15.0.dev20260902 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
+    && pip3.11 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.15.0.dev20260902 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
+    && pip3.12 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.15.0.dev20260902 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
+    && pip3.13 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.15.0.dev20260902 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
+    && pip3.14 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.15.0.dev20260902 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
+    && ln -sf /opt/_internal/cpython-3.14.6/bin/auditwheel /usr/local/bin/auditwheel
 
 # Install pip package(run)
 RUN pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt \
@@ -86,7 +84,6 @@ RUN rm -f /etc/localtime && \
 # install third dependency
 RUN chmod -R 755 /opt/buildtools/* \
     &&  dos2unix /opt/buildtools/* \
-    &&  /opt/buildtools/install_cann_A1.sh \
     &&  /opt/buildtools/install_obs.sh
 
 WORKDIR /home
