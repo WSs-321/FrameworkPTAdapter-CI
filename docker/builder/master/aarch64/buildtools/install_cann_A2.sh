@@ -5,9 +5,9 @@ mkdir -p cann && cd cann
 #curl -O https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.1.1/Ascend-cann-toolkit_9.1.1_linux-aarch64.run
 #curl -O https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.1.1/Ascend-cann-910b-ops_9.1.1_linux-aarch64.run
 #curl -O https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.1.1/Ascend-cann-nnal_9.1.1_linux-aarch64.run
-curl -O https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.1.1/Ascend-cann-toolkit_9.2.0-beta.2_linux-aarch64.run
-curl -O https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.1.1/Ascend-cann-910b-ops_9.2.0-beta.2_linux-aarch64.run
-curl -O https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.1.1/Ascend-cann-nnal_9.2.0-beta.2_linux-aarch64.run
+curl -O https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.2.T3/Ascend-cann-toolkit_9.2.0-beta.2_linux-aarch64.run
+curl -O https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.2.T3/Ascend-cann-910b-ops_9.2.0-beta.2_linux-aarch64.run
+curl -O https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.2.T3/Ascend-cann-nnal_9.2.0-beta.2_linux-aarch64.run
 
 
 if [[ $? -ne 0 ]]; then
