@@ -15,7 +15,8 @@ RUN cd /usr/local/bin \
          && ln -sf $d/bin/python$v python$v; \
        done \
     && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/pip3.11 pip3 \
-    && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/python3.11 python3
+    && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/python3.11 python3 \
+    && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/python3.11 python 
 
 # Set pip source
 RUN mkdir /root/.pip \

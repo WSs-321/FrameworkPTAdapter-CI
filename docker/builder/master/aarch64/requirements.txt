@@ -16,8 +16,10 @@ onnx-ir==0.1.16
 Pillow==10.3.0
 requests==2.32.0
 torch_geometric==2.5.3
-transformers==4.40.0
-pytest==8.1.1
+transformers==4.40.0    
+pytest==8.3.2
+pytest-timeout==2.4.0
+pulp==2.7.0
 parameterized==0.9.0
 ml-dtypes==0.5.1
 protobuf==6.33.5
