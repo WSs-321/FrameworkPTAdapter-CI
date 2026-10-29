@@ -75,9 +75,10 @@ RUN rm -f /etc/localtime && \
     echo "export TZ='Asia/Shanghai'" >>/etc/profile
 
 # install third dependency
+ARG INSTALL_CANN=false
 RUN chmod -R 755 /opt/buildtools/* \
     &&  dos2unix /opt/buildtools/* \
-    # &&  /opt/buildtools/install_cann_A3.sh \
+    &&  if [ "$INSTALL_CANN" = "true" ]; then /opt/buildtools/install_cann_A3.sh; fi \
     &&  /opt/buildtools/install_obs.sh
 
 WORKDIR /home

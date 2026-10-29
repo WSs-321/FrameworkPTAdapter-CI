@@ -86,7 +86,6 @@ RUN rm -f /etc/localtime && \
 # install third dependency
 RUN chmod -R 755 /opt/buildtools/* \
     &&  dos2unix /opt/buildtools/* \
-    # &&  /opt/buildtools/install_cann_A1.sh \
     &&  /opt/buildtools/install_obs.sh
 
 WORKDIR /home
