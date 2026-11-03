@@ -9,19 +9,14 @@ COPY ./requirements.txt /opt/buildtools/
 
 # Set pip&python
 RUN cd /usr/local/bin \
-    && ln -sf /opt/_internal/cpython-3.10.20/bin/pip3.10 pip3.10 \
-    && ln -sf /opt/_internal/cpython-3.11.15/bin/pip3.11 pip3.11 \
-    && ln -sf /opt/_internal/cpython-3.12.13/bin/pip3.12 pip3.12 \
-    && ln -sf /opt/_internal/cpython-3.13.13/bin/pip3.13 pip3.13 \
-    && ln -sf /opt/_internal/cpython-3.14.4/bin/pip3.14 pip3.14 \
-    && ln -sf /opt/_internal/cpython-3.11.15/bin/pip3.11 pip3 \
-    && ln -sf /opt/_internal/cpython-3.10.20/bin/python3.10 python3.10 \
-    && ln -sf /opt/_internal/cpython-3.11.15/bin/python3.11 python3.11 \
-    && ln -sf /opt/_internal/cpython-3.12.13/bin/python3.12 python3.12 \
-    && ln -sf /opt/_internal/cpython-3.13.13/bin/python3.13 python3.13 \
-    && ln -sf /opt/_internal/cpython-3.14.4/bin/python3.14 python3.14 \
-    && ln -sf /opt/_internal/cpython-3.11.15/bin/python3.11 python3 \
-    && ln -sf /opt/_internal/cpython-3.11.15/bin/python3.11 python
+    && for v in 3.10 3.11 3.12 3.13 3.14; do \
+         d=$(ls -d /opt/_internal/cpython-$v.* | head -n 1) \
+         && ln -sf $d/bin/pip$v pip$v \
+         && ln -sf $d/bin/python$v python$v; \
+       done \
+    && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/pip3.11 pip3 \
+    && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/python3.11 python3 \
+    && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/python3.11 python
 
 # Set pip source
 RUN mkdir /root/.pip \
@@ -36,7 +31,7 @@ RUN pip3.10 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.12.0+cpu n
     && pip3.12 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.12.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/test/cpu \
     && pip3.13 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.12.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/test/cpu \
     && pip3.14 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.12.0+cpu numpy==1.26.4 auditwheel==5.4.0 --extra-index-url https://download.pytorch.org/whl/test/cpu \
-    && ln -sf /opt/_internal/cpython-3.14.4/bin/auditwheel /usr/local/bin/auditwheel
+    && ln -sf $(ls -d /opt/_internal/cpython-3.14.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
 
 # Install pip package(run)
 ARG GEN_TEST=false
