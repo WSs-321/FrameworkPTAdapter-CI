@@ -13,9 +13,9 @@ RUN cd /usr/local/bin \
          && ln -sf $d/bin/pip$v pip$v \
          && ln -sf $d/bin/python$v python$v; \
        done \
-    && ln -sf $(ls -d /opt/_internal/cpython-3.10.* | head -n 1)/bin/pip3.10 pip3 \
-    && ln -sf $(ls -d /opt/_internal/cpython-3.10.* | head -n 1)/bin/python3.10 python3 \
-    && ln -sf $(ls -d /opt/_internal/cpython-3.10.* | head -n 1)/bin/python3.10 python
+    && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/pip3.11 pip3 \
+    && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/python3.11 python3 \
+    && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/python3.11 python
 
 # Set pip source
 RUN mkdir /root/.pip \
@@ -32,10 +32,6 @@ RUN pip3.10 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.1
     && pip3.14 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.14.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu \
     && pip3.15 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.14.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu auditwheel==5.4.0 \
     && ln -sf $(ls -d /opt/_internal/cpython-3.15.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel 
-
-# Install pip package(run)
-RUN pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt \
-    && pip3.10 install --no-cache-dir --no-build-isolation torch-scatter==2.1.2
 
 RUN yum remove -y ius-release epel-release 2>/dev/null || true \
     &&  rm -rf /etc/yum.repos.d/ius*.repo /etc/yum.repos.d/epel*.repo \
@@ -67,7 +63,7 @@ RUN yum remove -y ius-release epel-release 2>/dev/null || true \
     &&  wget https://github.com/etcd-io/etcd/releases/download/v3.4.3/etcd-v3.4.3-linux-amd64.tar.gz \
     &&  tar -zxf etcd-v3.4.3-linux-amd64.tar.gz \
     &&  mv etcd-v3.4.3-linux-amd64/etcd /usr/local/bin/ \
-    &&  pip3.10 install python-etcd \
+    &&  pip3.11 install python-etcd \
     &&  etcd --version \
     &&  yum clean all \
     &&  yum update -y

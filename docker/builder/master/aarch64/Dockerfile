@@ -33,11 +33,11 @@ RUN pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.1
     && ln -sf $(ls -d /opt/_internal/cpython-3.14.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
 
 # Install pip package(run)
-RUN pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
-    && pip3.11 install --no-cache-dir --no-build-isolation torch-scatter==2.1.2 \
-    && source /opt/rh/gcc-toolset-14/enable && pip3.11 install --no-cache-dir z3-solver \
-    && pip3.11 install https://mirrors.huaweicloud.com/ascend/repos/pypi/nightly/triton-ascend/triton_ascend-3.2.2+release20260701-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl
-
+ARG GEN_TEST=false
+RUN if [ "$GEN_TEST" = "true" ]; then \
+        pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
+        && source /opt/rh/gcc-toolset-14/enable && pip3.11 install --no-cache-dir z3-solver; \
+    fi
 
 RUN echo "alias ll='ls -l --color=auto'" >> /root/.bashrc \
     &&  yum install -y vim-common --disablerepo=ius \
@@ -69,9 +69,10 @@ RUN rm -f /etc/localtime && \
     echo "export TZ='Asia/Shanghai'" >>/etc/profile
 
 # install third dependency
+ARG GEN_TEST=false
 RUN chmod -R 755 /opt/buildtools/* \
     &&  dos2unix /opt/buildtools/* \
-    &&  /opt/buildtools/install_cann_A2.sh \
+    &&  if [ "$GEN_TEST" = "true" ]; then /opt/buildtools/install_cann_A2.sh; fi \
     &&  /opt/buildtools/install_obs.sh
 
 WORKDIR /home

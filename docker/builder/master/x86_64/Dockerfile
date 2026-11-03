@@ -30,10 +30,6 @@ RUN pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.1
     && pip3.14 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.15.0.dev20260902 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
     && ln -sf $(ls -d /opt/_internal/cpython-3.14.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
 
-# Install pip package(run)
-RUN pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
-    && pip3.11 install --no-cache-dir --no-build-isolation torch-scatter==2.1.2
-
 RUN yum remove -y ius-release epel-release 2>/dev/null || true \
     &&  rm -rf /etc/yum.repos.d/ius*.repo /etc/yum.repos.d/epel*.repo \
     &&  yum clean all && rm -rf /var/cache/dnf /var/cache/yum \
