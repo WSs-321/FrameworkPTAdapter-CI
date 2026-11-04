@@ -26,11 +26,11 @@ RUN mkdir /root/.pip \
     && echo "timeout=120" >> /root/.pip/pip.conf
 
 # Install pip package(build)
-RUN pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.15.0+cpu numpy>=1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu \
-    && pip3.12 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.15.0+cpu numpy>=1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu \
-    && pip3.13 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.15.0+cpu numpy>=1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu \
-    && pip3.14 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.15.0+cpu numpy>=1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu \
-    && pip3.15 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.15.0+cpu numpy>=1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu auditwheel==5.4.0 \
+RUN pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.15.0+cpu "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/cpu \
+    && pip3.12 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.15.0+cpu "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/cpu \
+    && pip3.13 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.15.0+cpu "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/cpu \
+    && pip3.14 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.15.0+cpu "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/cpu \
+    && pip3.15 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.15.0+cpu "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/cpu auditwheel==5.4.0 \
     && ln -sf $(ls -d /opt/_internal/cpython-3.15.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
 
 # Install pip package(run)
