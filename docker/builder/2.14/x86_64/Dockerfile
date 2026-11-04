@@ -8,7 +8,7 @@ COPY ./requirements.txt /opt/buildtools/
 
 # Set pip&python
 RUN cd /usr/local/bin \
-    && for v in 3.10 3.11 3.12 3.13 3.14; do \
+    && for v in 3.10 3.11 3.12 3.13 3.14 3.15; do \
          d=$(ls -d /opt/_internal/cpython-$v.* | head -n 1) \
          && ln -sf $d/bin/pip$v pip$v \
          && ln -sf $d/bin/python$v python$v; \
@@ -25,12 +25,13 @@ RUN mkdir /root/.pip \
     && echo "timeout=120" >> /root/.pip/pip.conf
 
 # Install pip package(build)
-RUN pip3.10 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.14.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu \
-    && pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.14.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu \
-    && pip3.12 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.14.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu \
-    && pip3.13 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.14.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu \
-    && pip3.14 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.14.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu auditwheel==5.4.0 \
-    && ln -sf $(ls -d /opt/_internal/cpython-3.14.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
+RUN pip3.10 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.14.0+cpu numpy>=1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu \
+    && pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.14.0+cpu numpy>=1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu \
+    && pip3.12 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.14.0+cpu numpy>=1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu \
+    && pip3.13 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.14.0+cpu numpy>=1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu \
+    && pip3.14 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.14.0+cpu numpy>=1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu \
+    && pip3.15 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.14.0+cpu numpy>=1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu auditwheel==5.4.0 \
+    && ln -sf $(ls -d /opt/_internal/cpython-3.15.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
 
 RUN yum remove -y ius-release epel-release 2>/dev/null || true \
     &&  rm -rf /etc/yum.repos.d/ius*.repo /etc/yum.repos.d/epel*.repo \
