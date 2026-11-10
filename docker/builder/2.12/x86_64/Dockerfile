@@ -39,9 +39,9 @@ RUN mkdir /root/.pip \
 RUN pip3.10 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.12.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/test/cpu \
     && pip3.11 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.12.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/test/cpu \
     && pip3.12 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.12.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/test/cpu \
-    && pip3.13 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.12.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/test/cpu \
-    && pip3.14t install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.12.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/test/cpu \
-    && pip3.14 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.12.0+cpu numpy==1.26.4 auditwheel==5.4.0 --extra-index-url https://download.pytorch.org/whl/test/cpu \
+    && pip3.13 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.12.0+cpu numpy --extra-index-url https://download.pytorch.org/whl/test/cpu \
+    && pip3.14t install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.12.0+cpu numpy --extra-index-url https://download.pytorch.org/whl/test/cpu \
+    && pip3.14 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.12.0+cpu numpy auditwheel==5.4.0 --extra-index-url https://download.pytorch.org/whl/test/cpu \
     && ln -sf $(ls -d /opt/_internal/cpython-3.14.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
 
 RUN yum remove -y ius-release epel-release 2>/dev/null || true \

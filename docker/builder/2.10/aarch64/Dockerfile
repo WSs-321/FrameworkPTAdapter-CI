@@ -40,9 +40,9 @@ RUN mkdir /root/.pip \
 RUN pip3.10 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.10.0 numpy==1.26.4 \
     && pip3.11 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.10.0 numpy==1.26.4 \
     && pip3.12 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.10.0 numpy==1.26.4 \
-    && pip3.13 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.10.0 numpy==1.26.4 \
-    && pip3.14t install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.10.0 numpy==1.26.4 \
-    && pip3.14 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.10.0 numpy==1.26.4 auditwheel==5.4.0 \
+    && pip3.13 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.10.0 numpy \
+    && pip3.14t install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.10.0 numpy \
+    && pip3.14 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.10.0 numpy auditwheel==5.4.0 \
     && ln -sf /opt/_internal/cpython-3.14.2/bin/auditwheel /usr/local/bin/auditwheel
 
 # Install pip package(run)
