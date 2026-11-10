@@ -45,9 +45,11 @@ RUN pip3.10 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.10.0 numpy
     && ln -sf /opt/_internal/cpython-3.14.2/bin/auditwheel /usr/local/bin/auditwheel
 
 # Install pip package(run)
-RUN pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt \
-    && source /opt/rh/gcc-toolset-14/enable && pip3.10 install --no-cache-dir z3-solver \
-    && pip3.10 install https://ascend-cann-open.obs.cn-north-4.myhuaweicloud.com/Triton_Innersource/triton-ascend/20260428190056/triton_ascend-3.2.1-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl
+ARG GEN_TEST=false
+RUN if [ "$GEN_TEST" = "true" ]; then \
+        pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt \
+        && source /opt/rh/gcc-toolset-14/enable && pip3.10 install --no-cache-dir z3-solver; \
+    fi
 
 RUN echo "alias ll='ls -l --color=auto'" >> /root/.bashrc \
     &&  yum install -y vim-common --disablerepo=ius \
@@ -79,10 +81,10 @@ RUN rm -f /etc/localtime && \
     echo "export TZ='Asia/Shanghai'" >>/etc/profile
 
 # install third dependency
-ARG INSTALL_CANN=false
+ARG GEN_TEST=false
 RUN chmod -R 755 /opt/buildtools/* \
     &&  dos2unix /opt/buildtools/* \
-    &&  if [ "$INSTALL_CANN" = "true" ]; then /opt/buildtools/install_cann_A2.sh; fi \
+    &&  if [ "$GEN_TEST" = "true" ]; then /opt/buildtools/install_cann_A2.sh; fi \
     &&  /opt/buildtools/install_obs.sh
 
 WORKDIR /home
