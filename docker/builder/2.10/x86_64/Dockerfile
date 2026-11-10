@@ -7,19 +7,26 @@ COPY ./buildtools/* /opt/buildtools/
 COPY ./requirements.txt /opt/buildtools/
 
 # Set pip&python
-RUN cd /usr/local/bin \
-    && ln -sf /opt/_internal/cpython-3.10.19/bin/pip3.10 pip3.10 \
-    && ln -sf /opt/_internal/cpython-3.11.14/bin/pip3.11 pip3.11 \
-    && ln -sf /opt/_internal/cpython-3.12.12/bin/pip3.12 pip3.12 \
-    && ln -sf /opt/_internal/cpython-3.13.11/bin/pip3.13 pip3.13 \
-    && ln -sf /opt/_internal/cpython-3.14.2/bin/pip3.14 pip3.14 \
-    && ln -sf /opt/_internal/cpython-3.10.19/bin/pip3.10 pip3 \
-    && ln -sf /opt/_internal/cpython-3.10.19/bin/python3.10 python3.10 \
-    && ln -sf /opt/_internal/cpython-3.11.14/bin/python3.11 python3.11 \
-    && ln -sf /opt/_internal/cpython-3.12.12/bin/python3.12 python3.12 \
-    && ln -sf /opt/_internal/cpython-3.13.11/bin/python3.13 python3.13 \
-    && ln -sf /opt/_internal/cpython-3.14.2/bin/python3.14 python3.14 \
-    && ln -sf /opt/_internal/cpython-3.10.19/bin/python3.10 python3
+RUN set -eux; \
+         for v in 3.10 3.11 3.12 3.13 3.14 3.15; do \
+           abi="cp$(echo "$v" | tr -d .)"; \
+           d="/opt/python/${abi}-${abi}"; \
+           [ -x "${d}/bin/python${v}" ] || continue; \
+           ln -sf "${d}/bin/python${v}"        "/usr/local/bin/python${v}"; \
+           ln -sf "${d}/bin/pip${v}"           "/usr/local/bin/pip${v}"; \
+           ln -sf "${d}/bin/python${v}-config" "/usr/local/bin/python${v}-config"; \
+         done; \
+         for v in 3.14 3.15; do \
+           abi="cp$(echo "$v" | tr -d .)"; \
+           d="/opt/python/${abi}-${abi}t"; \
+           [ -d "$d" ] || continue; \
+           ln -sf "${d}/bin/python${v}"        "/usr/local/bin/python${v}t"; \
+           ln -sf "${d}/bin/pip${v}"           "/usr/local/bin/pip${v}t"; \
+         done; \
+         real310="$(readlink -f /opt/python/cp310-cp310)"; \
+         ln -sf "${real310}/bin/pip3.10"    "/usr/local/bin/pip3"; \
+         ln -sf "${real310}/bin/python3.10" "/usr/local/bin/python3"; \
+         ln -sf "${real310}/bin/python3.10" "/usr/local/bin/python"
 
 # Set pip source
 RUN mkdir /root/.pip \
