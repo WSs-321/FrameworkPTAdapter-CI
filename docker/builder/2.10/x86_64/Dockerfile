@@ -8,7 +8,7 @@ COPY ./requirements.txt /opt/buildtools/
 
 # Set pip&python
 RUN set -eux; \
-         for v in 3.10 3.11 3.12 3.13 3.14 3.15; do \
+         for v in 3.10 3.11 3.12 3.13 3.14; do \
            abi="cp$(echo "$v" | tr -d .)"; \
            d="/opt/python/${abi}-${abi}"; \
            [ -x "${d}/bin/python${v}" ] || continue; \
@@ -16,7 +16,7 @@ RUN set -eux; \
            ln -sf "${d}/bin/pip${v}"           "/usr/local/bin/pip${v}"; \
            ln -sf "${d}/bin/python${v}-config" "/usr/local/bin/python${v}-config"; \
          done; \
-         for v in 3.14 3.15; do \
+         for v in 3.14; do \
            abi="cp$(echo "$v" | tr -d .)"; \
            d="/opt/python/${abi}-${abi}t"; \
            [ -d "$d" ] || continue; \
@@ -40,6 +40,7 @@ RUN pip3.10 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.10.0+cpu n
     && pip3.11 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.10.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu\
     && pip3.12 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.10.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu\
     && pip3.13 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.10.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu\
+    && pip3.14t install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.10.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu\
     && pip3.14 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.10.0+cpu numpy==1.26.4 auditwheel==5.4.0 --extra-index-url https://download.pytorch.org/whl/cpu\
     && ln -sf /opt/_internal/cpython-3.14.2/bin/auditwheel /usr/local/bin/auditwheel
 
