@@ -50,7 +50,7 @@ ARG GEN_TEST=false
 RUN if [ "$GEN_TEST" = "true" ]; then \
         pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
         && source /opt/rh/gcc-toolset-14/enable && pip3.11 install --no-cache-dir z3-solver \
-        && pip3.11 install https://pytorch-package.obs.cn-north-4.myhuaweicloud.com/pta/tools/triton_ascend-3.2.2-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl ; \
+        && pip3.11 install https://pytorch-package.obs.cn-north-4.myhuaweicloud.com/pta/tools/triton_ascend-3.2.2-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl --index-url https://mirrors.aliyun.com/pypi/simple ; \
     fi
 
 RUN echo "alias ll='ls -l --color=auto'" >> /root/.bashrc \
