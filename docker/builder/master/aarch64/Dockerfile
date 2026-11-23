@@ -14,10 +14,12 @@ RUN cd /usr/local/bin \
          && ln -sf $d/bin/pip$v pip$v \
          && ln -sf $d/bin/python$v python$v; \
        done \
-    && for v in 3.13 3.14; do \
-         d=$(ls -d /opt/_internal/cpython-$v.*-nogil | head -n 1) \
-         && ln -sf $d/bin/pip$v pip${v}t \
-         && ln -sf $d/bin/python$v python${v}t; \
+    && for v in 3.14 3.15; do \
+         abi="cp$(echo "$v" | tr -d .)"; \
+         d="/opt/python/${abi}-${abi}t"; \
+         [ -d "$d" ] || continue; \
+         ln -sf "${d}/bin/python${v}" "/usr/local/bin/python${v}t"; \
+         ln -sf "${d}/bin/pip${v}"    "/usr/local/bin/pip${v}t"; \
        done \
     && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/pip3.11 pip3 \
     && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/python3.11 python3 \
