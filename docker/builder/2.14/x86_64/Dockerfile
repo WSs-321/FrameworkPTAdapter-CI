@@ -31,9 +31,11 @@ RUN set -eux; \
 # Set pip source
 RUN mkdir /root/.pip \
     && echo "[global]" > /root/.pip/pip.conf \
-    && echo "index-url=https://mirrors.huaweicloud.com/repository/pypi/simple" >> /root/.pip/pip.conf \
-    && echo "trusted-host=mirrors.huaweicloud.com" >> /root/.pip/pip.conf \
-    && echo "timeout=120" >> /root/.pip/pip.conf
+    && echo "index-url=https://mirrors.aliyun.com/pypi/simple" >> /root/.pip/pip.conf \
+    && echo "trusted-host=mirrors.aliyun.com" >> /root/.pip/pip.conf \
+    && echo "timeout=120" >> /root/.pip/pip.conf \
+    && echo "retries=10" >> /root/.pip/pip.conf \
+    && echo "resume-retries=10" >> /root/.pip/pip.conf
 
 # Install pip package(build)
 RUN pip3.10 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.14.0+cpu "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/cpu \
