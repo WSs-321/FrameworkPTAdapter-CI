@@ -45,7 +45,11 @@ RUN pip3.10 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.11.0+cpu n
     && ln -sf $(ls -d /opt/_internal/cpython-3.14.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
 
 # Install pip package(run)
-RUN pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt
+ARG GEN_TEST=false
+RUN if [ "$GEN_TEST" = "true" ]; then \
+        pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
+        && pip3.11 install --no-cache-dir z3-solver; \
+    fi
 
 RUN yum remove -y ius-release epel-release 2>/dev/null || true \
     &&  rm -rf /etc/yum.repos.d/ius*.repo /etc/yum.repos.d/epel*.repo \
@@ -89,8 +93,10 @@ RUN rm -f /etc/localtime && \
     echo "export TZ='Asia/Shanghai'" >>/etc/profile
 
 # install third dependency
+ARG GEN_TEST=false
 RUN chmod -R 755 /opt/buildtools/* \
     &&  dos2unix /opt/buildtools/* \
+    &&  if [ "$GEN_TEST" = "true" ]; then /opt/buildtools/install_cann_A2.sh; fi \
     &&  /opt/buildtools/install_obs.sh
 
 WORKDIR /home

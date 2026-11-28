@@ -43,7 +43,14 @@ RUN pip3.10 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.1
     && pip3.14t install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.13.0+cpu numpy --extra-index-url https://download.pytorch.org/whl/cpu \
     && pip3.14 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.13.0+cpu numpy --extra-index-url https://download.pytorch.org/whl/cpu auditwheel==5.4.0 \
     && ln -sf $(ls -d /opt/_internal/cpython-3.14.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
-   
+
+# Install pip package(run)
+ARG GEN_TEST=false
+RUN if [ "$GEN_TEST" = "true" ]; then \
+        pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
+        && pip3.11 install --no-cache-dir z3-solver; \
+    fi
+
 RUN yum remove -y ius-release epel-release 2>/dev/null || true \
     &&  rm -rf /etc/yum.repos.d/ius*.repo /etc/yum.repos.d/epel*.repo \
     &&  yum clean all && rm -rf /var/cache/dnf /var/cache/yum \
@@ -86,8 +93,10 @@ RUN rm -f /etc/localtime && \
     echo "export TZ='Asia/Shanghai'" >>/etc/profile
 
 # install third dependency
+ARG GEN_TEST=false
 RUN chmod -R 755 /opt/buildtools/* \
     &&  dos2unix /opt/buildtools/* \
+    &&  if [ "$GEN_TEST" = "true" ]; then /opt/buildtools/install_cann_A2.sh; fi \
     &&  /opt/buildtools/install_obs.sh
 
 WORKDIR /home
