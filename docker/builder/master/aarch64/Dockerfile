@@ -9,38 +9,46 @@ COPY ./requirements.txt /opt/buildtools/
 
 # Set pip&python
 RUN cd /usr/local/bin \
-    && ln -sf /opt/_internal/cpython-3.10.20/bin/pip3.10 pip3.10 \
-    && ln -sf /opt/_internal/cpython-3.11.15/bin/pip3.11 pip3.11 \
-    && ln -sf /opt/_internal/cpython-3.12.13/bin/pip3.12 pip3.12 \
-    && ln -sf /opt/_internal/cpython-3.13.14/bin/pip3.13 pip3.13 \
-    && ln -sf /opt/_internal/cpython-3.14.6/bin/pip3.14 pip3.14 \
-    && ln -sf /opt/_internal/cpython-3.10.20/bin/pip3.10 pip3 \
-    && ln -sf /opt/_internal/cpython-3.10.20/bin/python3.10 python3.10 \
-    && ln -sf /opt/_internal/cpython-3.11.15/bin/python3.11 python3.11 \
-    && ln -sf /opt/_internal/cpython-3.12.13/bin/python3.12 python3.12 \
-    && ln -sf /opt/_internal/cpython-3.13.14/bin/python3.13 python3.13 \
-    && ln -sf /opt/_internal/cpython-3.14.6/bin/python3.14 python3.14 \
-    && ln -sf /opt/_internal/cpython-3.10.20/bin/python3.10 python3
+    && for v in 3.11 3.12 3.13 3.14 3.15; do \
+         d=$(ls -d /opt/_internal/cpython-$v.* | head -n 1) \
+         && ln -sf $d/bin/pip$v pip$v \
+         && ln -sf $d/bin/python$v python$v; \
+       done \
+    && for v in 3.14 3.15; do \
+         abi="cp$(echo "$v" | tr -d .)"; \
+         d="/opt/python/${abi}-${abi}t"; \
+         [ -d "$d" ] || continue; \
+         ln -sf "${d}/bin/python${v}" "/usr/local/bin/python${v}t"; \
+         ln -sf "${d}/bin/pip${v}"    "/usr/local/bin/pip${v}t"; \
+       done \
+    && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/pip3.11 pip3 \
+    && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/python3.11 python3 \
+    && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/python3.11 python 
 
 # Set pip source
 RUN mkdir /root/.pip \
     && echo "[global]" > /root/.pip/pip.conf \
     && echo "index-url=https://mirrors.huaweicloud.com/repository/pypi/simple" >> /root/.pip/pip.conf \
-    && echo "trusted-host=repo.huaweicloud.com" >> /root/.pip/pip.conf \
-    && echo "timeout=120" >> /root/.pip/pip.conf
+    && echo "trusted-host=mirrors.huaweicloud.com" >> /root/.pip/pip.conf \
+    && echo "timeout=120" >> /root/.pip/pip.conf \
+    && echo "retries=10" >> /root/.pip/pip.conf \
+    && echo "resume-retries=10" >> /root/.pip/pip.conf
 
 # Install pip package(build)
-RUN pip3.10 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20260719 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
-    && pip3.11 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20260719 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
-    && pip3.12 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20260719 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
-    && pip3.13 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20260719 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
-    && pip3.14 install --no-cache-dir pyyaml setuptools==81.0.0 torch==2.14.0.dev20260719 numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
-    && ln -sf /opt/_internal/cpython-3.14.6/bin/auditwheel /usr/local/bin/auditwheel
+RUN pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
+    && pip3.12 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
+    && pip3.13 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
+    && pip3.14 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
+    && pip3.14t install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
+    && pip3.15 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
+    && ln -sf $(ls -d /opt/_internal/cpython-3.15.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
 
 # Install pip package(run)
-RUN pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt \
-    && source /opt/rh/gcc-toolset-14/enable && pip3.10 install --no-cache-dir z3-solver \
-    && pip3.10 install install https://ascend-cann-open.obs.cn-north-4.myhuaweicloud.com/Triton_Innersource/triton-ascend/20260428190056/triton_ascend-3.2.1-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl
+ARG GEN_TEST=false
+RUN if [ "$GEN_TEST" = "true" ]; then \
+        pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
+        && source /opt/rh/gcc-toolset-14/enable && pip3.11 install --no-cache-dir z3-solver; \
+    fi
 
 RUN echo "alias ll='ls -l --color=auto'" >> /root/.bashrc \
     &&  yum install -y vim-common --disablerepo=ius \
@@ -60,7 +68,7 @@ RUN echo "alias ll='ls -l --color=auto'" >> /root/.bashrc \
     &&  wget https://github.com/etcd-io/etcd/releases/download/v3.4.3/etcd-v3.4.3-linux-arm64.tar.gz \
     &&  tar -zxf etcd-v3.4.3-linux-arm64.tar.gz \
     &&  mv etcd-v3.4.3-linux-arm64/etcd /usr/local/bin/ \
-    &&  pip3.10 install python-etcd \
+    &&  pip3.11 install python-etcd \
     &&  etcd --version \
     &&  yum update -y \
     &&  yum clean all
@@ -72,9 +80,10 @@ RUN rm -f /etc/localtime && \
     echo "export TZ='Asia/Shanghai'" >>/etc/profile
 
 # install third dependency
+ARG GEN_TEST=false
 RUN chmod -R 755 /opt/buildtools/* \
     &&  dos2unix /opt/buildtools/* \
-    &&  /opt/buildtools/install_cann_A2.sh \
+    &&  if [ "$GEN_TEST" = "true" ]; then /opt/buildtools/install_cann_A2.sh; fi \
     &&  /opt/buildtools/install_obs.sh
 
 WORKDIR /home
