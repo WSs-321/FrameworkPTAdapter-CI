@@ -33,8 +33,8 @@ RUN set -eux; \
 # Set pip source
 RUN mkdir /root/.pip \
     && echo "[global]" > /root/.pip/pip.conf \
-    && echo "index-url=https://mirrors.aliyun.com/pypi/simple" >> /root/.pip/pip.conf \
-    && echo "trusted-host=mirrors.aliyun.com" >> /root/.pip/pip.conf \
+    && echo "index-url=https://mirrors.huaweicloud.com/repository/pypi/simple" >> /root/.pip/pip.conf \
+    && echo "trusted-host=mirrors.huaweicloud.com" >> /root/.pip/pip.conf \
     && echo "timeout=120" >> /root/.pip/pip.conf \
     && echo "retries=10" >> /root/.pip/pip.conf \
     && echo "resume-retries=10" >> /root/.pip/pip.conf

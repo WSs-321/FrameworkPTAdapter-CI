@@ -28,8 +28,8 @@ RUN cd /usr/local/bin \
 # Set pip source
 RUN mkdir /root/.pip \
     && echo "[global]" > /root/.pip/pip.conf \
-    && echo "index-url=https://mirrors.aliyun.com/pypi/simple" >> /root/.pip/pip.conf \
-    && echo "trusted-host=mirrors.aliyun.com" >> /root/.pip/pip.conf \
+    && echo "index-url=https://mirrors.huaweicloud.com/repository/pypi/simple" >> /root/.pip/pip.conf \
+    && echo "trusted-host=mirrors.huaweicloud.com" >> /root/.pip/pip.conf \
     && echo "timeout=120" >> /root/.pip/pip.conf \
     && echo "retries=10" >> /root/.pip/pip.conf \
     && echo "resume-retries=10" >> /root/.pip/pip.conf
@@ -47,8 +47,7 @@ RUN pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.1
 ARG GEN_TEST=false
 RUN if [ "$GEN_TEST" = "true" ]; then \
         pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
-        && source /opt/rh/gcc-toolset-14/enable && pip3.11 install --no-cache-dir z3-solver \
-        && pip3.11 install https://pytorch-package.obs.cn-north-4.myhuaweicloud.com/pta/tools/triton_ascend-3.2.2-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl --index-url https://mirrors.aliyun.com/pypi/simple ; \
+        && source /opt/rh/gcc-toolset-14/enable && pip3.11 install --no-cache-dir z3-solver; \
     fi
 
 RUN echo "alias ll='ls -l --color=auto'" >> /root/.bashrc \
