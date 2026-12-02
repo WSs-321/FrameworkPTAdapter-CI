@@ -1,6 +1,5 @@
 --index-url https://download.pytorch.org/whl/cpu
 --extra-index-url https://pypi.org/simple
--f https://data.pyg.org/whl/torch-2.12.0+cpu.html
 
 coverage
 hypothesis
@@ -17,7 +16,6 @@ onnx-ir==0.1.16
 Pillow==10.3.0
 requests==2.32.0
 torch_geometric==2.5.3
-torch-scatter==2.1.2
 transformers==4.40.0
 pytest==8.1.1
 parameterized==0.9.0

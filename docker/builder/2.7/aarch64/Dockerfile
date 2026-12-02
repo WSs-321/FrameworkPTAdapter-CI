@@ -41,7 +41,7 @@ RUN pip3.9 install --no-cache-dir pyyaml torch==2.7.1 numpy==1.26.4 \
 RUN pip3.9 install --no-cache-dir -r /opt/buildtools/requirements.txt \
     && pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt \
     && source /opt/rh/gcc-toolset-14/enable && pip3.10 install --no-cache-dir z3-solver \
-    && pip3.10 install install https://ascend-cann-open.obs.cn-north-4.myhuaweicloud.com/Triton_Innersource/triton-ascend/20260428190056/triton_ascend-3.2.1-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl \
+    && pip3.10 install https://ascend-cann-open.obs.cn-north-4.myhuaweicloud.com/Triton_Innersource/triton-ascend/20260428190056/triton_ascend-3.2.1-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl \
     && pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
     && pip3.12 install --no-cache-dir -r /opt/buildtools/requirements.txt
 
@@ -75,9 +75,10 @@ RUN rm -f /etc/localtime && \
     echo "export TZ='Asia/Shanghai'" >>/etc/profile
 
 # install third dependency
+ARG INSTALL_CANN=false
 RUN chmod -R 755 /opt/buildtools/* \
     &&  dos2unix /opt/buildtools/* \
-    &&  /opt/buildtools/install_cann_A3.sh \
+    &&  if [ "$INSTALL_CANN" = "true" ]; then /opt/buildtools/install_cann_A3.sh; fi \
     &&  /opt/buildtools/install_obs.sh
 
 WORKDIR /home

@@ -8,39 +8,51 @@ COPY ./buildtools/* /opt/buildtools/
 COPY ./requirements.txt /opt/buildtools/
 
 # Set pip&python
-RUN cd /usr/local/bin \
-    && ln -sf /opt/_internal/cpython-3.10.20/bin/pip3.10 pip3.10 \
-    && ln -sf /opt/_internal/cpython-3.11.15/bin/pip3.11 pip3.11 \
-    && ln -sf /opt/_internal/cpython-3.12.13/bin/pip3.12 pip3.12 \
-    && ln -sf /opt/_internal/cpython-3.13.12/bin/pip3.13 pip3.13 \
-    && ln -sf /opt/_internal/cpython-3.14.3/bin/pip3.14 pip3.14 \
-    && ln -sf /opt/_internal/cpython-3.10.20/bin/pip3.10 pip3 \
-    && ln -sf /opt/_internal/cpython-3.10.20/bin/python3.10 python3.10 \
-    && ln -sf /opt/_internal/cpython-3.11.15/bin/python3.11 python3.11 \
-    && ln -sf /opt/_internal/cpython-3.12.13/bin/python3.12 python3.12 \
-    && ln -sf /opt/_internal/cpython-3.13.12/bin/python3.13 python3.13 \
-    && ln -sf /opt/_internal/cpython-3.14.3/bin/python3.14 python3.14 \
-    && ln -sf /opt/_internal/cpython-3.10.20/bin/python3.10 python3
+RUN set -eux; \
+         for v in 3.10 3.11 3.12 3.13 3.14; do \
+           abi="cp$(echo "$v" | tr -d .)"; \
+           d="/opt/python/${abi}-${abi}"; \
+           [ -x "${d}/bin/python${v}" ] || continue; \
+           ln -sf "${d}/bin/python${v}"        "/usr/local/bin/python${v}"; \
+           ln -sf "${d}/bin/pip${v}"           "/usr/local/bin/pip${v}"; \
+           ln -sf "${d}/bin/python${v}-config" "/usr/local/bin/python${v}-config"; \
+         done; \
+         for v in 3.14; do \
+           abi="cp$(echo "$v" | tr -d .)"; \
+           d="/opt/python/${abi}-${abi}t"; \
+           [ -d "$d" ] || continue; \
+           ln -sf "${d}/bin/python${v}"        "/usr/local/bin/python${v}t"; \
+           ln -sf "${d}/bin/pip${v}"           "/usr/local/bin/pip${v}t"; \
+         done; \
+         real310="$(readlink -f /opt/python/cp310-cp310)"; \
+         ln -sf "${real310}/bin/pip3.10"    "/usr/local/bin/pip3"; \
+         ln -sf "${real310}/bin/python3.10" "/usr/local/bin/python3"; \
+         ln -sf "${real310}/bin/python3.10" "/usr/local/bin/python"
 
 # Set pip source
 RUN mkdir /root/.pip \
     && echo "[global]" > /root/.pip/pip.conf \
-    && echo "index-url=https://mirrors.huaweicloud.com/repository/pypi/simple" >> /root/.pip/pip.conf \
-    && echo "trusted-host=mirrors.huaweicloud.com" >> /root/.pip/pip.conf \
-    && echo "timeout=120" >> /root/.pip/pip.conf
+    && echo "index-url=https://mirrors.aliyun.com/pypi/simple" >> /root/.pip/pip.conf \
+    && echo "trusted-host=mirrors.aliyun.com" >> /root/.pip/pip.conf \
+    && echo "timeout=120" >> /root/.pip/pip.conf \
+    && echo "retries=10" >> /root/.pip/pip.conf \
+    && echo "resume-retries=10" >> /root/.pip/pip.conf
 
 # Install pip package(build)
 RUN pip3.10 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.11.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu \
     && pip3.11 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.11.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu \
     && pip3.12 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.11.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu \
-    && pip3.13 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.11.0+cpu numpy==1.26.4 --extra-index-url https://download.pytorch.org/whl/cpu \
-    && pip3.14 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.11.0+cpu numpy==1.26.4 auditwheel==5.4.0 --extra-index-url https://download.pytorch.org/whl/cpu \
-    && ln -sf /opt/_internal/cpython-3.14.3/bin/auditwheel /usr/local/bin/auditwheel
+    && pip3.13 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.11.0+cpu numpy --extra-index-url https://download.pytorch.org/whl/cpu \
+    && pip3.14t install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.11.0+cpu numpy --extra-index-url https://download.pytorch.org/whl/cpu \
+    && pip3.14 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.11.0+cpu numpy auditwheel==5.4.0 --extra-index-url https://download.pytorch.org/whl/cpu \
+    && ln -sf $(ls -d /opt/_internal/cpython-3.14.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
 
 # Install pip package(run)
-RUN pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt \
-    && source /opt/rh/gcc-toolset-14/enable && pip3.10 install --no-cache-dir z3-solver \
-    && pip3.10 install install https://ascend-cann-open.obs.cn-north-4.myhuaweicloud.com/Triton_Innersource/triton-ascend/20260428190056/triton_ascend-3.2.1-cp310-cp310-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl
+ARG GEN_TEST=false
+RUN if [ "$GEN_TEST" = "true" ]; then \
+        pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt \
+        && source /opt/rh/gcc-toolset-14/enable && pip3.10 install --no-cache-dir z3-solver; \
+    fi
 
 RUN echo "alias ll='ls -l --color=auto'" >> /root/.bashrc \
     &&  yum install -y vim-common --disablerepo=ius \
@@ -72,9 +84,10 @@ RUN rm -f /etc/localtime && \
     echo "export TZ='Asia/Shanghai'" >>/etc/profile
 
 # install third dependency
+ARG GEN_TEST=false
 RUN chmod -R 755 /opt/buildtools/* \
     &&  dos2unix /opt/buildtools/* \
-    &&  /opt/buildtools/install_cann_A2.sh \
+    &&  if [ "$GEN_TEST" = "true" ]; then /opt/buildtools/install_cann_A2.sh; fi \
     &&  /opt/buildtools/install_obs.sh
 
 WORKDIR /home
