@@ -40,9 +40,8 @@ RUN mkdir /root/.pip \
     && echo "resume-retries=10" >> /root/.pip/pip.conf
 
 # Install pip package(build)
-RUN pip3.10 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.13.0+cpu "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/cpu \
-    && pip3.14 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.13.0+cpu "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/cpu auditwheel==5.4.0 \
-    && ln -sf $(ls -d /opt/_internal/cpython-3.14.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
+RUN pip3.10 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.13.0+cpu "numpy>=1.26.4" auditwheel==5.4.0 --extra-index-url https://download.pytorch.org/whl/cpu \
+    && ln -sf $(ls -d /opt/_internal/cpython-3.10.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
 
 # Install pip package(run)
 ARG GEN_TEST=false
