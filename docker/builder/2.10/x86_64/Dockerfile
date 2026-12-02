@@ -49,8 +49,8 @@ RUN pip3.10 install --no-cache-dir pyyaml setuptools==75.3.2 torch==2.10.0+cpu n
 # Install pip package(run)
 ARG GEN_TEST=false
 RUN if [ "$GEN_TEST" = "true" ]; then \
-        pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
-        && pip3.11 install --no-cache-dir z3-solver; \
+        pip3.10 install --no-cache-dir -r /opt/buildtools/requirements.txt \
+        && pip3.10 install --no-cache-dir z3-solver; \
     fi
 
 RUN yum remove -y ius-release epel-release 2>/dev/null || true \
