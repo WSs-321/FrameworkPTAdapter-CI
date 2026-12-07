@@ -6,6 +6,32 @@ ENV AUDITWHEEL_PLAT=manylinux_2_28_x86_64
 COPY ./buildtools/* /opt/buildtools/
 COPY ./requirements.txt /opt/buildtools/
 
+# Set pip&python
+RUN cd /usr/local/bin \
+    && for v in 3.11 3.12 3.13 3.14 3.15; do \
+         d=$(ls -d /opt/_internal/cpython-$v.* | head -n 1) \
+         && ln -sf $d/bin/pip$v pip$v \
+         && ln -sf $d/bin/python$v python$v; \
+       done \
+    && for v in 3.14 3.15; do \
+         abi="cp$(echo "$v" | tr -d .)"; \
+         d="/opt/python/${abi}-${abi}t"; \
+         [ -d "$d" ] || continue; \
+         ln -sf "${d}/bin/python${v}" "/usr/local/bin/python${v}t"; \
+         ln -sf "${d}/bin/pip${v}"    "/usr/local/bin/pip${v}t"; \
+       done \
+    && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/pip3.11 pip3 \
+    && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/python3.11 python3
+
+# Set pip source
+RUN mkdir /root/.pip \
+    && echo "[global]" > /root/.pip/pip.conf \
+    && echo "index-url=https://mirrors.huaweicloud.com/repository/pypi/simple" >> /root/.pip/pip.conf \
+    && echo "trusted-host=mirrors.huaweicloud.com" >> /root/.pip/pip.conf \
+    && echo "timeout=120" >> /root/.pip/pip.conf \
+    && echo "retries=10" >> /root/.pip/pip.conf \
+    && echo "resume-retries=10" >> /root/.pip/pip.conf
+
 RUN yum remove -y ius-release epel-release 2>/dev/null || true \
     &&  rm -rf /etc/yum.repos.d/ius*.repo /etc/yum.repos.d/epel*.repo \
     &&  yum clean all && rm -rf /var/cache/dnf /var/cache/yum \
@@ -46,32 +72,6 @@ RUN rm -f /etc/localtime && \
     cp /usr/share/zoneinfo/Asia/Shanghai /etc/localtime && \
     echo 'Asia/Shanghai' >/etc/timezone && \
     echo "export TZ='Asia/Shanghai'" >>/etc/profile
-
-# Set pip&python
-RUN cd /usr/local/bin \
-    && for v in 3.11 3.12 3.13 3.14 3.15; do \
-         d=$(ls -d /opt/_internal/cpython-$v.* | head -n 1) \
-         && ln -sf $d/bin/pip$v pip$v \
-         && ln -sf $d/bin/python$v python$v; \
-       done \
-    && for v in 3.14 3.15; do \
-         abi="cp$(echo "$v" | tr -d .)"; \
-         d="/opt/python/${abi}-${abi}t"; \
-         [ -d "$d" ] || continue; \
-         ln -sf "${d}/bin/python${v}" "/usr/local/bin/python${v}t"; \
-         ln -sf "${d}/bin/pip${v}"    "/usr/local/bin/pip${v}t"; \
-       done \
-    && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/pip3.11 pip3 \
-    && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/python3.11 python3
-
-# Set pip source
-RUN mkdir /root/.pip \
-    && echo "[global]" > /root/.pip/pip.conf \
-    && echo "index-url=https://mirrors.huaweicloud.com/repository/pypi/simple" >> /root/.pip/pip.conf \
-    && echo "trusted-host=mirrors.huaweicloud.com" >> /root/.pip/pip.conf \
-    && echo "timeout=120" >> /root/.pip/pip.conf \
-    && echo "retries=10" >> /root/.pip/pip.conf \
-    && echo "resume-retries=10" >> /root/.pip/pip.conf
 
 # Install pip package(build)
 RUN pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
