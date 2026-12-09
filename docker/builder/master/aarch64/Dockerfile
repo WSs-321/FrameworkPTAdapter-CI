@@ -31,27 +31,7 @@ RUN mkdir /root/.pip \
     && echo "retries=10" >> /root/.pip/pip.conf \
     && echo "resume-retries=10" >> /root/.pip/pip.conf
 
-RUN echo "alias ll='ls -l --color=auto'" >> /root/.bashrc \
-    &&  yum install -y vim-common --disablerepo=ius \
-    &&  yum install -y ninja-build binutils lld mold dos2unix gcc gcc-c++ make cmake3 wget tar unzip elfutils java-1.8.0-openjdk-devel sqlite-devel \
-    &&  cd /tmp  \
-    &&  wget https://github.com/ccache/ccache/releases/download/v4.10/ccache-4.10.tar.gz \
-    &&  tar -xzf ccache-4.10.tar.gz  \
-    &&  cd ccache-4.10  \
-    &&  mkdir build  \
-    &&  cd build  \
-    &&  cmake3 .. \
-    &&  make -j$(nproc)  \
-    &&  make install  \
-    &&  cd /tmp  \
-    &&  rm -rf ccache-4.10*  \
-    &&  ccache --version \
-    &&  wget https://github.com/etcd-io/etcd/releases/download/v3.4.3/etcd-v3.4.3-linux-arm64.tar.gz \
-    &&  tar -zxf etcd-v3.4.3-linux-arm64.tar.gz \
-    &&  mv etcd-v3.4.3-linux-arm64/etcd /usr/local/bin/ \
-    &&  rm -rf etcd-v3.4.3-linux-arm64* \
-    &&  pip3.11 install --no-cache-dir python-etcd \
-    &&  etcd --version \
+RUN yum install -y binutils lld dos2unix gcc gcc-c++ make cmake3 wget tar unzip elfutils java-1.8.0-openjdk-devel \
     &&  yum update -y \
     &&  yum clean all \
     &&  rm -rf /var/cache/yum /var/cache/dnf
@@ -63,7 +43,7 @@ RUN rm -f /etc/localtime && \
     echo "export TZ='Asia/Shanghai'" >>/etc/profile
 
 # Install pip package(build)
-RUN pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4"  auditwheel==5.4.0 --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
+RUN pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
     && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
 
 # Install pip package(run)
