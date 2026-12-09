@@ -36,3 +36,4 @@ optree
 importlib_metadata
 z3-solver
 tensorboard==2.16.2
+pydot
