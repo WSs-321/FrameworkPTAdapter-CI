@@ -4,9 +4,6 @@ ENV PATH /usr/local/bin:$PATH
 ENV AUDITWHEEL_PLAT=manylinux_2_28_aarch64
 ENV ETCD_UNSUPPORTED_ARCH=arm64
 
-COPY ./buildtools/* /opt/buildtools/
-COPY ./requirements.txt /opt/buildtools/
-
 # Set pip&python
 RUN cd /usr/local/bin \
     && for v in 3.11 3.12 3.13 3.14 3.15; do \
@@ -34,22 +31,6 @@ RUN mkdir /root/.pip \
     && echo "retries=10" >> /root/.pip/pip.conf \
     && echo "resume-retries=10" >> /root/.pip/pip.conf
 
-# Install pip package(build)
-RUN pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
-    && pip3.12 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
-    && pip3.13 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
-    && pip3.14 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
-    && pip3.14t install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
-    && pip3.15 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
-    && ln -sf $(ls -d /opt/_internal/cpython-3.15.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
-
-# Install pip package(run)
-ARG GEN_TEST=false
-RUN if [ "$GEN_TEST" = "true" ]; then \
-        pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
-        && source /opt/rh/gcc-toolset-14/enable && pip3.11 install --no-cache-dir z3-solver; \
-    fi
-
 RUN echo "alias ll='ls -l --color=auto'" >> /root/.bashrc \
     &&  yum install -y vim-common --disablerepo=ius \
     &&  yum install -y ninja-build binutils lld mold dos2unix gcc gcc-c++ make cmake3 wget tar unzip elfutils java-1.8.0-openjdk-devel sqlite-devel \
@@ -68,10 +49,12 @@ RUN echo "alias ll='ls -l --color=auto'" >> /root/.bashrc \
     &&  wget https://github.com/etcd-io/etcd/releases/download/v3.4.3/etcd-v3.4.3-linux-arm64.tar.gz \
     &&  tar -zxf etcd-v3.4.3-linux-arm64.tar.gz \
     &&  mv etcd-v3.4.3-linux-arm64/etcd /usr/local/bin/ \
-    &&  pip3.11 install python-etcd \
+    &&  rm -rf etcd-v3.4.3-linux-arm64* \
+    &&  pip3.11 install --no-cache-dir python-etcd \
     &&  etcd --version \
     &&  yum update -y \
-    &&  yum clean all
+    &&  yum clean all \
+    &&  rm -rf /var/cache/yum /var/cache/dnf
 
 # set timezone
 RUN rm -f /etc/localtime && \
@@ -79,8 +62,25 @@ RUN rm -f /etc/localtime && \
     echo 'Asia/Shanghai' >/etc/timezone && \
     echo "export TZ='Asia/Shanghai'" >>/etc/profile
 
-# install third dependency
+# Install pip package(build)
+RUN pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
+    && pip3.12 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
+    && pip3.13 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
+    && pip3.14 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
+    && pip3.14t install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu \
+    && pip3.15 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
+    && ln -sf $(ls -d /opt/_internal/cpython-3.15.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
+
+# Install pip package(run)
+COPY ./requirements.txt /opt/buildtools/
 ARG GEN_TEST=false
+RUN if [ "$GEN_TEST" = "true" ]; then \
+        pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
+        && source /opt/rh/gcc-toolset-14/enable && pip3.11 install --no-cache-dir z3-solver; \
+    fi
+
+# install third dependency
+COPY ./buildtools/* /opt/buildtools/
 RUN chmod -R 755 /opt/buildtools/* \
     &&  dos2unix /opt/buildtools/* \
     &&  if [ "$GEN_TEST" = "true" ]; then /opt/buildtools/install_cann_A2.sh; fi \
