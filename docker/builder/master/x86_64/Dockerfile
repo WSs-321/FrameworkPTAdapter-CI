@@ -118,7 +118,8 @@ RUN [ "$TARGET" = "test" ] || exit 0; \
 COPY ./requirements.txt /opt/buildtools/
 RUN [ "$TARGET" = "test" ] || exit 0; \
     pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
-    && pip3.11 install --no-cache-dir z3-solver
+    && pip3.11 install --no-cache-dir z3-solver \
+    && pip3.11 install --no-cache-dir triton-ascend==3.2.2 --extra-index-url https://mirrors.huaweicloud.com/ascend/repos/pypi
 
 # install third dependency
 COPY ./buildtools/* /opt/buildtools/
