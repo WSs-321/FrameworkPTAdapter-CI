@@ -109,7 +109,7 @@ COPY ./requirements.txt /opt/buildtools/
 RUN [ "$TARGET" = "test" ] || exit 0; \
     pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
     && source /opt/rh/gcc-toolset-14/enable && pip3.11 install --retries 10 --timeout 120 z3-solver -i https://mirrors.aliyun.com/pypi/simple \
-    && pip3.11 install --no-cache-dir triton-ascend==3.2.2 --index-url https://mirrors.huaweicloud.com/ascend/repos/pypi
+    && pip3.11 install --no-cache-dir triton-ascend==3.2.2 --index-url https://repo.huaweicloud.com/ascend/repos/pypi
 
 # install third dependency
 COPY ./buildtools/* /opt/buildtools/
