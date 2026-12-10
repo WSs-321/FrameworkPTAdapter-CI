@@ -2,9 +2,9 @@
 
 rm -rf cann
 mkdir -p cann && cd cann
-curl -O https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.2.0/Ascend-cann-toolkit_9.2.0_linux-x86_64.run
-curl -O https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.2.0/Ascend-cann-950-ops_9.2.0_linux-x86_64.run
-curl -O https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.2.0/Ascend-cann-nnal_9.2.0_linux-x86_64.run
+curl -fL -O --retry 10 --retry-delay 5 --connect-timeout 30 -C - https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.2.0/Ascend-cann-toolkit_9.2.0_linux-x86_64.run
+curl -fL -O --retry 10 --retry-delay 5 --connect-timeout 30 -C - https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.2.0/Ascend-cann-950-ops_9.2.0_linux-x86_64.run
+curl -fL -O --retry 10 --retry-delay 5 --connect-timeout 30 -C - https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/CANN/CANN%209.2.0/Ascend-cann-nnal_9.2.0_linux-x86_64.run
 
 if [[ $? -ne 0 ]]; then
   echo "Failed to download"
