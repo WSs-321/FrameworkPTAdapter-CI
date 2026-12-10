@@ -1,4 +1,4 @@
-ARG TARGET=build
+ARG TARGET=test
 
 FROM pytorch/manylinux2_28_aarch64-builder:cpu-aarch64 AS common
 
