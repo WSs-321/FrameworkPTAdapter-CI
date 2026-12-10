@@ -1,4 +1,4 @@
-FROM pytorch/manylinux2_28_aarch64-builder:cpu-aarch64
+FROM pytorch/manylinux2_28_aarch64-builder:cpu-aarch64 AS common
 
 ENV PATH /usr/local/bin:$PATH
 ENV AUDITWHEEL_PLAT=manylinux_2_28_aarch64
@@ -42,23 +42,67 @@ RUN rm -f /etc/localtime && \
     echo 'Asia/Shanghai' >/etc/timezone && \
     echo "export TZ='Asia/Shanghai'" >>/etc/profile
 
+FROM common AS build
+
+RUN echo "alias ll='ls -l --color=auto'" >> /root/.bashrc \
+    &&  yum install -y vim-common --disablerepo=ius \
+    &&  yum install -y ninja-build binutils lld mold dos2unix gcc gcc-c++ make cmake3 wget tar unzip elfutils java-1.8.0-openjdk-devel sqlite-devel \
+    &&  cd /tmp  \
+    &&  wget https://github.com/ccache/ccache/releases/download/v4.10/ccache-4.10.tar.gz \
+    &&  tar -xzf ccache-4.10.tar.gz  \
+    &&  cd ccache-4.10  \
+    &&  mkdir build  \
+    &&  cd build  \
+    &&  cmake3 .. \
+    &&  make -j$(nproc)  \
+    &&  make install  \
+    &&  cd /tmp  \
+    &&  rm -rf ccache-4.10*  \
+    &&  ccache --version \
+    &&  wget https://github.com/etcd-io/etcd/releases/download/v3.4.3/etcd-v3.4.3-linux-arm64.tar.gz \
+    &&  tar -zxf etcd-v3.4.3-linux-arm64.tar.gz \
+    &&  mv etcd-v3.4.3-linux-arm64/etcd /usr/local/bin/ \
+    &&  rm -rf etcd-v3.4.3-linux-arm64* \
+    &&  pip3.11 install --no-cache-dir python-etcd \
+    &&  etcd --version \
+    &&  yum clean all \
+    &&  rm -rf /var/cache/yum /var/cache/dnf
+
+# Install pip package(build)
+RUN pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
+    && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
+RUN pip3.12 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
+RUN pip3.13 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
+RUN pip3.14 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
+RUN pip3.14t install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
+RUN pip3.15 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
+
+# install third dependency
+COPY ./buildtools/* /opt/buildtools/
+RUN chmod -R 755 /opt/buildtools/* \
+    &&  dos2unix /opt/buildtools/* \
+    &&  /opt/buildtools/install_obs.sh
+
+WORKDIR /home
+
+FROM common AS test
+
 # Install pip package(build)
 RUN pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
     && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
 
 # Install pip package(run)
 COPY ./requirements.txt /opt/buildtools/
-ARG GEN_TEST=false
-RUN if [ "$GEN_TEST" = "true" ]; then \
-        pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
-        && source /opt/rh/gcc-toolset-14/enable && pip3.11 install --retries 10 --timeout 120 z3-solver -i https://mirrors.aliyun.com/pypi/simple; \
-    fi
+RUN pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
+    && source /opt/rh/gcc-toolset-14/enable && pip3.11 install --retries 10 --timeout 120 z3-solver -i https://mirrors.aliyun.com/pypi/simple
 
 # install third dependency
 COPY ./buildtools/* /opt/buildtools/
 RUN chmod -R 755 /opt/buildtools/* \
     &&  dos2unix /opt/buildtools/* \
-    &&  if [ "$GEN_TEST" = "true" ]; then /opt/buildtools/install_cann_A5.sh; fi \
+    &&  /opt/buildtools/install_cann_A5.sh \
     &&  /opt/buildtools/install_obs.sh
 
 WORKDIR /home
+
+FROM build AS default
