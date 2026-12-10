@@ -100,7 +100,7 @@ RUN pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
 COPY ./buildtools/* /opt/buildtools/
 RUN chmod -R 755 /opt/buildtools/* \
     &&  dos2unix /opt/buildtools/* \
-    &&  /opt/buildtools/install_cann_A5.sh \
+    &&  /opt/buildtools/install_cann_A2.sh \
     &&  /opt/buildtools/install_obs.sh
 
 WORKDIR /home
