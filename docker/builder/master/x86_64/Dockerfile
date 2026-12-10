@@ -43,8 +43,10 @@ RUN rm -f /etc/localtime && \
     echo "export TZ='Asia/Shanghai'" >>/etc/profile
 
 FROM common AS build
+ARG TARGET
 
-RUN yum remove -y ius-release epel-release 2>/dev/null || true \
+RUN [ "$TARGET" = "build" ] || exit 0; \
+    yum remove -y ius-release epel-release 2>/dev/null || true \
     &&  rm -rf /etc/yum.repos.d/ius*.repo /etc/yum.repos.d/epel*.repo \
     &&  yum clean all && rm -rf /var/cache/dnf /var/cache/yum \
     &&  echo "alias ll='ls -l --color=auto'" >> /root/.bashrc \
@@ -81,36 +83,47 @@ RUN yum remove -y ius-release epel-release 2>/dev/null || true \
     &&  rm -rf /var/cache/yum /var/cache/dnf
 
 # Install pip package(build)
-RUN pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
+RUN [ "$TARGET" = "build" ] || exit 0; \
+    pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
     && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
-RUN pip3.12 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
-RUN pip3.13 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
-RUN pip3.14 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
-RUN pip3.14t install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
-RUN pip3.15 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
+RUN [ "$TARGET" = "build" ] || exit 0; \
+    pip3.12 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
+RUN [ "$TARGET" = "build" ] || exit 0; \
+    pip3.13 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
+RUN [ "$TARGET" = "build" ] || exit 0; \
+    pip3.14 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
+RUN [ "$TARGET" = "build" ] || exit 0; \
+    pip3.14t install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
+RUN [ "$TARGET" = "build" ] || exit 0; \
+    pip3.15 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
 
 # install third dependency
 COPY ./buildtools/* /opt/buildtools/
-RUN chmod -R 755 /opt/buildtools/* \
+RUN [ "$TARGET" = "build" ] || exit 0; \
+    chmod -R 755 /opt/buildtools/* \
     &&  dos2unix /opt/buildtools/* \
     &&  /opt/buildtools/install_obs.sh
 
 WORKDIR /home
 
 FROM common AS test
+ARG TARGET
 
 # Install pip package(build)
-RUN pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
+RUN [ "$TARGET" = "test" ] || exit 0; \
+    pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
     && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
 
 # Install pip package(run)
 COPY ./requirements.txt /opt/buildtools/
-RUN pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
+RUN [ "$TARGET" = "test" ] || exit 0; \
+    pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
     && pip3.11 install --no-cache-dir z3-solver
 
 # install third dependency
 COPY ./buildtools/* /opt/buildtools/
-RUN chmod -R 755 /opt/buildtools/* \
+RUN [ "$TARGET" = "test" ] || exit 0; \
+    chmod -R 755 /opt/buildtools/* \
     &&  dos2unix /opt/buildtools/* \
     &&  /opt/buildtools/install_cann_A5.sh \
     &&  /opt/buildtools/install_obs.sh
