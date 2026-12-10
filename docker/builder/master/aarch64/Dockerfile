@@ -1,3 +1,5 @@
+ARG TARGET=build
+
 FROM pytorch/manylinux2_28_aarch64-builder:cpu-aarch64 AS common
 
 ENV PATH /usr/local/bin:$PATH
@@ -105,4 +107,4 @@ RUN chmod -R 755 /opt/buildtools/* \
 
 WORKDIR /home
 
-FROM build AS default
+FROM ${TARGET} AS default
