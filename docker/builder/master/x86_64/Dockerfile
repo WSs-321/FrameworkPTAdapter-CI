@@ -73,29 +73,23 @@ RUN [ "$TARGET" = "build" ] || exit 0; \
     &&  make install  \
     &&  cd /tmp && rm -rf /tmp/* \
     &&  ninja --version && mold --version && ccache --version \
-    &&  wget https://github.com/etcd-io/etcd/releases/download/v3.4.3/etcd-v3.4.3-linux-amd64.tar.gz \
-    &&  tar -zxf etcd-v3.4.3-linux-amd64.tar.gz \
-    &&  mv etcd-v3.4.3-linux-amd64/etcd /usr/local/bin/ \
-    &&  rm -rf etcd-v3.4.3-linux-amd64* \
-    &&  pip3.11 install --no-cache-dir python-etcd \
-    &&  etcd --version \
     &&  yum clean all \
     &&  rm -rf /var/cache/yum /var/cache/dnf
 
 # Install pip package(build)
 RUN [ "$TARGET" = "build" ] || exit 0; \
-    pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
+    pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261130 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
     && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
 RUN [ "$TARGET" = "build" ] || exit 0; \
-    pip3.12 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
+    pip3.12 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261130 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
 RUN [ "$TARGET" = "build" ] || exit 0; \
-    pip3.13 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
+    pip3.13 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261130 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
 RUN [ "$TARGET" = "build" ] || exit 0; \
-    pip3.14 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
+    pip3.14 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261130 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
 RUN [ "$TARGET" = "build" ] || exit 0; \
-    pip3.14t install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
+    pip3.14t install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261130 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
 RUN [ "$TARGET" = "build" ] || exit 0; \
-    pip3.15 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
+    pip3.15 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261130 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
 
 # install third dependency
 COPY ./buildtools/* /opt/buildtools/
@@ -111,7 +105,7 @@ ARG TARGET
 
 # Install pip package(build)
 RUN [ "$TARGET" = "test" ] || exit 0; \
-    pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261102 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
+    pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261130 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==6.8.2 \
     && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
 
 # Install pip package(run)
@@ -119,7 +113,13 @@ COPY ./requirements.txt /opt/buildtools/
 RUN [ "$TARGET" = "test" ] || exit 0; \
     pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
     && pip3.11 install --no-cache-dir z3-solver \
-    && pip3.11 install --no-cache-dir triton-ascend==3.2.2 --index-url  https://pypi.tuna.tsinghua.edu.cn/simple --extra-index-url https://repo.huaweicloud.com/ascend/repos/pypi
+    && pip3.11 install --no-cache-dir triton-ascend==3.2.2 --index-url  https://pypi.tuna.tsinghua.edu.cn/simple --extra-index-url https://repo.huaweicloud.com/ascend/repos/pypi \
+    &&  wget https://github.com/etcd-io/etcd/releases/download/v3.4.3/etcd-v3.4.3-linux-amd64.tar.gz \
+    &&  tar -zxf etcd-v3.4.3-linux-amd64.tar.gz \
+    &&  mv etcd-v3.4.3-linux-amd64/etcd /usr/local/bin/ \
+    &&  rm -rf etcd-v3.4.3-linux-amd64* \
+    &&  pip3.11 install --no-cache-dir python-etcd \
+    &&  etcd --version
 
 # install third dependency
 COPY ./buildtools/* /opt/buildtools/
