@@ -26,10 +26,11 @@ env:
 jobs:
   build:
     runs-on: ${{ inputs.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    if: inputs.target == 'both' || inputs.target == matrix.target
     strategy:
       fail-fast: false
       matrix:
-        target: ${{ fromJSON(inputs.target == 'both' && '["build","test"]' || format('["{0}"]', inputs.target)) }}
+        target: [build, test]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -49,7 +50,6 @@ jobs:
         run: |
           ts="$(date +%Y%m%d)"
           owner="${GITHUB_REPOSITORY_OWNER,,}"
-          echo "image=${REGISTRY}/${owner}/frameworkptadapter-ci" >> "$GITHUB_OUTPUT"
           echo "dated=${REGISTRY}/${owner}/frameworkptadapter-ci:manylinux2_28_${{ inputs.arch }}-builder-npu-${ts}-${{ matrix.target }}" >> "$GITHUB_OUTPUT"
           echo "stable=${REGISTRY}/${owner}/frameworkptadapter-ci:manylinux2_28_${{ inputs.arch }}-builder-${{ inputs.version }}-${{ matrix.target }}" >> "$GITHUB_OUTPUT"
 
