@@ -103,7 +103,7 @@ COPY ./requirements.txt /opt/buildtools/
 RUN [ "$TARGET" = "test" ] || exit 0; \
     pip3.11 install --no-cache-dir -r /opt/buildtools/requirements.txt \
     && source /opt/rh/gcc-toolset-14/enable && pip3.11 install --retries 10 --timeout 120 z3-solver -i https://mirrors.aliyun.com/pypi/simple \
-    && pip3.11 install --no-cache-dir triton-ascend==3.2.2 --index-url  https://pypi.tuna.tsinghua.edu.cn/simple --extra-index-url https://repo.huaweicloud.com/ascend/repos/pypi \
+    && pip3.11 install --no-cache-dir triton-ascend==3.6.0.post2 --index-url  https://pypi.tuna.tsinghua.edu.cn/simple --extra-index-url https://repo.huaweicloud.com/ascend/repos/pypi \
     &&  wget https://github.com/etcd-io/etcd/releases/download/v3.4.3/etcd-v3.4.3-linux-arm64.tar.gz \
     &&  tar -zxf etcd-v3.4.3-linux-arm64.tar.gz \
     &&  mv etcd-v3.4.3-linux-arm64/etcd /usr/local/bin/ \
