@@ -15,6 +15,15 @@ on:
         description: 'Build target (build | test | both)'
         required: true
         default: 'both'
+      cann_version:
+        description: 'CANN version used in SWR tag (e.g. 9.2.0)'
+        required: true
+        default: '9.2.0'
+      push_swr:
+        description: 'Also push to Huawei Cloud SWR (requires SWR_USERNAME/SWR_PASSWORD secrets)'
+        type: boolean
+        required: true
+        default: false
 
 permissions:
   contents: read
@@ -22,6 +31,8 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
+  SWR_REGISTRY: swr.cn-north-4.myhuaweicloud.com
+  SWR_NAMESPACE: frameworkptadapter
 
 jobs:
   build-image:
@@ -41,13 +52,25 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Log in to Huawei SWR
+        if: inputs.push_swr == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.SWR_REGISTRY }}
+          username: ${{ secrets.SWR_USERNAME }}
+          password: ${{ secrets.SWR_PASSWORD }}
+
       - name: Generate image tags
         id: meta
         run: |
           ts="$(date +%Y%m%d)"
           owner="${GITHUB_REPOSITORY_OWNER,,}"
-          echo "dated=${REGISTRY}/${owner}/frameworkptadapter-ci:manylinux2_28_${{ inputs.arch }}-builder-npu-${ts}-build" >> "$GITHUB_OUTPUT"
-          echo "stable=${REGISTRY}/${owner}/frameworkptadapter-ci:manylinux2_28_${{ inputs.arch }}-builder-${{ inputs.version }}-build" >> "$GITHUB_OUTPUT"
+          tags="${REGISTRY}/${owner}/frameworkptadapter-ci:manylinux2_28_${{ inputs.arch }}-builder-npu-${ts}-build"
+          tags="${tags},${REGISTRY}/${owner}/frameworkptadapter-ci:manylinux2_28_${{ inputs.arch }}-builder-${{ inputs.version }}-build"
+          if [ "${{ inputs.push_swr }}" = "true" ]; then
+            tags="${tags},${SWR_REGISTRY}/${SWR_NAMESPACE}/pytorch_${{ inputs.version }}_${{ inputs.arch }}_build:cann-${{ inputs.cann_version }}-${ts}"
+          fi
+          echo "tags=${tags}" >> "$GITHUB_OUTPUT"
 
       - name: Build and push
         uses: docker/build-push-action@v6
@@ -58,9 +81,7 @@ jobs:
           platforms: ${{ inputs.arch == 'aarch64' && 'linux/arm64' || 'linux/amd64' }}
           build-args: |
             TARGET=build
-          tags: |
-            ${{ steps.meta.outputs.dated }}
-            ${{ steps.meta.outputs.stable }}
+          tags: ${{ steps.meta.outputs.tags }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -81,13 +102,25 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Log in to Huawei SWR
+        if: inputs.push_swr == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.SWR_REGISTRY }}
+          username: ${{ secrets.SWR_USERNAME }}
+          password: ${{ secrets.SWR_PASSWORD }}
+
       - name: Generate image tags
         id: meta
         run: |
           ts="$(date +%Y%m%d)"
           owner="${GITHUB_REPOSITORY_OWNER,,}"
-          echo "dated=${REGISTRY}/${owner}/frameworkptadapter-ci:manylinux2_28_${{ inputs.arch }}-builder-npu-${ts}-test" >> "$GITHUB_OUTPUT"
-          echo "stable=${REGISTRY}/${owner}/frameworkptadapter-ci:manylinux2_28_${{ inputs.arch }}-builder-${{ inputs.version }}-test" >> "$GITHUB_OUTPUT"
+          tags="${REGISTRY}/${owner}/frameworkptadapter-ci:manylinux2_28_${{ inputs.arch }}-builder-npu-${ts}-test"
+          tags="${tags},${REGISTRY}/${owner}/frameworkptadapter-ci:manylinux2_28_${{ inputs.arch }}-builder-${{ inputs.version }}-test"
+          if [ "${{ inputs.push_swr }}" = "true" ]; then
+            tags="${tags},${SWR_REGISTRY}/${SWR_NAMESPACE}/pytorch_${{ inputs.version }}_${{ inputs.arch }}_test:cann-${{ inputs.cann_version }}-${ts}"
+          fi
+          echo "tags=${tags}" >> "$GITHUB_OUTPUT"
 
       - name: Build and push
         uses: docker/build-push-action@v6
@@ -98,8 +131,6 @@ jobs:
           platforms: ${{ inputs.arch == 'aarch64' && 'linux/arm64' || 'linux/amd64' }}
           build-args: |
             TARGET=test
-          tags: |
-            ${{ steps.meta.outputs.dated }}
-            ${{ steps.meta.outputs.stable }}
+          tags: ${{ steps.meta.outputs.tags }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
