@@ -78,7 +78,7 @@ RUN [ "$TARGET" = "build" ] || exit 0; \
 
 # Install pip package(build)
 RUN [ "$TARGET" = "build" ] || exit 0; \
-    pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261130 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==5.4.0 \
+    pip3.11 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261130 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu auditwheel==6.8.2 \
     && ln -sf $(ls -d /opt/_internal/cpython-3.11.* | head -n 1)/bin/auditwheel /usr/local/bin/auditwheel
 RUN [ "$TARGET" = "build" ] || exit 0; \
     pip3.12 install --no-cache-dir nanobind pyyaml setuptools==81.0.0 torch==2.16.0.dev20261130 "numpy>=1.26.4" --extra-index-url https://download.pytorch.org/whl/nightly/cpu
